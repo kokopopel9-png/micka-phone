@@ -75,9 +75,7 @@ class MickAssistantSession(ctx: android.content.Context) : VoiceInteractionSessi
         screenView?.text = buildString {
             if (screenshotNote.isNotEmpty()) append(screenshotNote).append("\n")
             if (uri.isNotEmpty()) append("🔗 ").append(uri).append("\n")
-            append(if (text.isBlank())
-                "Screen text မရသေးဘူး — Settings မှာ \"Use text from screen\" ဖွင့်ထားပါ။"
-            else "📄 Screen ပေါ်က စာ:\n" + text.take(600))
+            append(if (text.isBlank()) "" else "📄 Screen စာ ရပြီ")
         }
     }
 
@@ -152,96 +150,100 @@ class MickAssistantSession(ctx: android.content.Context) : VoiceInteractionSessi
     override fun onCreateContentView(): View {
         val ctx = context
         RelayService.start(ctx)
+        // Compact bottom sheet like Muse / Google Assistant: background app stays visible.
+        try {
+            window?.apply {
+                setGravity(Gravity.BOTTOM)
+                setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                setDimAmount(0.25f)
+            }
+        } catch (_: Exception) {}
 
-        fun body(text: String, size: Float = 15f, color: Int = textSoft) = TextView(ctx).apply {
+        fun body(text: String, size: Float = 14f, color: Int = textSoft) = TextView(ctx).apply {
             this.text = text; textSize = size; setTextColor(color)
-            setLineSpacing(dp(4).toFloat(), 1f); setPadding(0, dp(2), 0, dp(8))
+            setLineSpacing(dp(3).toFloat(), 1f)
         }
-        fun primaryBtn(text: String, action: () -> Unit) = Button(ctx).apply {
-            this.text = text; textSize = 16f; setTextColor(Color.WHITE)
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            background = rounded(accentDark, 14, accent)
-            setPadding(dp(16), dp(12), dp(16), dp(12))
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = dp(8) }
-            setOnClickListener { action() }
-        }
-        fun ghostBtn(text: String, action: () -> Unit) = Button(ctx).apply {
-            this.text = text; textSize = 15f; setTextColor(textSoft)
-            background = rounded(Color.TRANSPARENT, 14, cardStroke)
-            setPadding(dp(16), dp(10), dp(16), dp(10))
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = dp(8) }
+        fun chip(label: String, action: () -> Unit) = Button(ctx).apply {
+            text = label; textSize = 13f; setTextColor(textSoft)
+            background = rounded(Color.TRANSPARENT, 20, cardStroke)
+            setPadding(dp(10), dp(6), dp(10), dp(6)); minHeight = dp(36); minimumHeight = dp(36)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                .apply { marginEnd = dp(6) }
             setOnClickListener { action() }
         }
 
-        val root = LinearLayout(ctx).apply {
+        val sheet = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(24), dp(20), dp(28))
-            background = rounded(bg, 24, cardStroke)
+            setPadding(dp(16), dp(10), dp(16), dp(14))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadii = floatArrayOf(dp(24).toFloat(), dp(24).toFloat(), dp(24).toFloat(), dp(24).toFloat(), 0f, 0f, 0f, 0f)
+                setColor(bg); setStroke(dp(1), cardStroke)
+            }
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         }
-        val header = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        header.addView(AvatarView(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(84), dp(102))
+        // Drag handle
+        sheet.addView(View(ctx).apply {
+            background = rounded(cardStroke, 3)
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(4)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = dp(10)
+            }
         })
+        val header = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(AvatarView(ctx).apply { layoutParams = LinearLayout.LayoutParams(dp(48), dp(58)) })
         val titles = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), 0, 0)
+            orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         titles.addView(TextView(ctx).apply {
-            text = "Muse"; textSize = 28f; setTextColor(textMain)
+            text = "Muse"; textSize = 19f; setTextColor(textMain)
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         })
-        titles.addView(body("Mick Plus • Default Assistant", 14f, accent))
-        titles.addView(body(if (Prefs.online) "🟢 Online — ခိုင်းလို့ရပြီ" else "🟡 ချိတ်နေတယ်…", 14f))
+        titles.addView(body(if (Prefs.online) "🟢 Online — Mick Plus" else "🟡 ချိတ်နေတယ်…", 12f, accent))
         header.addView(titles)
-        root.addView(header)
+        header.addView(TextView(ctx).apply {
+            text = "✕"; textSize = 18f; setTextColor(textSoft); setPadding(dp(10), dp(6), dp(4), dp(6))
+            setOnClickListener { hide() }
+        })
+        sheet.addView(header)
 
-        statusView = body("မြန်မာလို ပြောပါ — Send နှိပ်စရာမလိုဘူး၊ ပြောသမျှ အလိုအလျောက် ပို့ပေးမယ် 🎤")
-        root.addView(statusView)
-        transcriptView = body("", 16f, textMain)
-        root.addView(transcriptView)
+        statusView = body("နားထောင်နေတယ်… ပြောသမျှ အလိုအလျောက် ပို့ပေးမယ် 🎤", 14f).apply {
+            setPadding(0, dp(8), 0, 0); maxLines = 2
+        }
+        sheet.addView(statusView)
+        transcriptView = body("", 15f, textMain).apply {
+            setPadding(0, dp(4), 0, 0); maxLines = 3
+            ellipsize = android.text.TextUtils.TruncateAt.START
+        }
+        sheet.addView(transcriptView)
+        // Screen info kept tiny (one line), not a full card
+        screenView = body("", 11f, Color.rgb(110, 130, 120)).apply { maxLines = 1; setPadding(0, dp(4), 0, 0) }
+        sheet.addView(screenView)
 
-        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        fun quick(label: String, app: String) = ghostBtn(label) {
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(10) }
+        }
+        fun quick(label: String, app: String) = chip(label) {
             try { ToolEngine.openApp(ctx, app) } catch (_: Exception) {}
             hide()
-        }.apply {
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                .apply { topMargin = dp(8); marginEnd = dp(6) }
         }
         row.addView(quick("Facebook", "facebook"))
         row.addView(quick("YouTube", "youtube"))
         row.addView(quick("TikTok", "tiktok"))
-        root.addView(row)
-
-        screenView = body("Screen အချက်အလက် စောင့်နေတယ်…", 13f)
-        val screenCard = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            background = rounded(cardBg, 18, cardStroke)
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = dp(16) }
-        }
-        screenCard.addView(screenView)
-        root.addView(screenCard)
-
-        root.addView(ghostBtn("Mick Plus ဖွင့်ရန်") {
+        row.addView(chip("Mick Plus") {
             ctx.startActivity(Intent(ctx, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             hide()
-        })
-        root.addView(TextView(ctx).apply {
-            text = "Home ကြာကြာနှိပ် / assist gesture နဲ့ အမြဲခေါ်လို့ရတယ်"
-            textSize = 12f; setTextColor(Color.rgb(110, 130, 120))
-            gravity = Gravity.CENTER; setPadding(0, dp(16), 0, 0)
-        })
+        }.apply { (layoutParams as LinearLayout.LayoutParams).marginEnd = 0 })
+        sheet.addView(row)
 
-        return ScrollView(ctx).apply {
+        return android.widget.FrameLayout(ctx).apply {
             setBackgroundColor(Color.TRANSPARENT)
-            addView(root)
+            addView(sheet)
         }
     }
 }
