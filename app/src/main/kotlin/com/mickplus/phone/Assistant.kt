@@ -214,25 +214,6 @@ class MickAssistantSession(ctx: android.content.Context) : VoiceInteractionSessi
         screenView = body("", 11f, Color.rgb(110, 130, 120)).apply { maxLines = 1; setPadding(0, dp(4), 0, 0) }
         sheet.addView(screenView)
 
-        val row = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = dp(10) }
-        }
-        fun quick(label: String, app: String) = chip(label) {
-            try { ToolEngine.openApp(ctx, app) } catch (_: Exception) {}
-            hide()
-        }
-        row.addView(quick("Facebook", "facebook"))
-        row.addView(quick("YouTube", "youtube"))
-        row.addView(quick("TikTok", "tiktok"))
-        row.addView(chip("Mick Plus") {
-            ctx.startActivity(Intent(ctx, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            hide()
-        }.apply { (layoutParams as LinearLayout.LayoutParams).marginEnd = 0 })
-        sheet.addView(row)
 
         return android.widget.FrameLayout(ctx).apply {
             setBackgroundColor(Color.TRANSPARENT)
