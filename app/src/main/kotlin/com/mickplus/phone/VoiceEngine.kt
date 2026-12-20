@@ -93,29 +93,37 @@ object VoiceEngine {
             t.contains("မြူး") || t.contains("မူ့")
     }
 
-    /** Bubble tap: skip wake word, record one command now. */
-    fun listenOnce(ctx: Context) {
+    /** Bubble tap / assistant panel: skip wake word, record one command now. */
+    fun listenOnce(ctx: Context, onResult: ((String?, String?) -> Unit)? = null) {
         toast(ctx, "ပြောပါ 🎤")
-        recordAndTranscribe(ctx.applicationContext)
+        recordAndTranscribe(ctx.applicationContext, onResult)
     }
 
-    private fun recordAndTranscribe(ctx: Context) {
+    /** RecognitionService entry: transcribe one utterance, no toast command UI. */
+    fun transcribeOnce(ctx: Context, onResult: (String?, String?) -> Unit) {
+        recordAndTranscribe(ctx.applicationContext, onResult, runCommand = false)
+    }
+
+    private fun recordAndTranscribe(ctx: Context, onResult: ((String?, String?) -> Unit)? = null, runCommand: Boolean = true) {
         thread(name = "mickplus-voice") {
             try {
                 val wav = recordWav(maxSeconds = 10)
-                if (wav == null) { toast(ctx, "အသံ မကြားရဘူး"); return@thread }
+                if (wav == null) { toast(ctx, "အသံ မကြားရဘူး"); main.post { onResult?.invoke(null, "အသံ မကြားရဘူး") }; return@thread }
                 val key = Prefs.whisperKey(ctx)
                 if (key.isEmpty()) {
                     toast(ctx, "Groq API key ထည့်ပေးပါ (Mick Plus ထဲမှာ)")
+                    main.post { onResult?.invoke(null, "Groq API key ထည့်ပေးပါ") }
                     return@thread
                 }
                 val text = whisper(ctx, wav, key).trim()
-                if (text.isEmpty()) { toast(ctx, "နားမလည်လိုက်ဘူး"); return@thread }
+                if (text.isEmpty()) { toast(ctx, "နားမလည်လိုက်ဘူး"); main.post { onResult?.invoke(null, "နားမလည်လိုက်ဘူး") }; return@thread }
                 Prefs.setLastVoiceCommand(ctx, text)
                 toast(ctx, "ကြားတယ်: $text")
-                runSimpleCommand(ctx, text)
+                main.post { onResult?.invoke(text, null) }
+                if (runCommand) runSimpleCommand(ctx, text)
             } catch (e: Exception) {
                 toast(ctx, "Voice error: ${e.message}")
+                main.post { onResult?.invoke(null, "Voice error: ${e.message}") }
             }
         }
     }
@@ -210,3 +218,4 @@ object VoiceEngine {
         main.post { Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show() }
     }
 }
+

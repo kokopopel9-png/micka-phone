@@ -9,8 +9,8 @@ android {
         applicationId = "com.mickplus.phone"
         minSdk = 26
         targetSdk = 35
-        versionCode = 200 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "2.2.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        versionCode = 300 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionName = "2.3.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
         buildConfigField("String", "RELAY_BASE", "\"https://familiar-relay-indol.vercel.app\"")
     }
     val keystore = System.getenv("FAMILIAR_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }

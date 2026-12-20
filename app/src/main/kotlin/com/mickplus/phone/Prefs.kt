@@ -44,4 +44,8 @@ object Prefs {
     fun setVoiceEnabled(ctx: Context, v: Boolean) = prefs(ctx).edit().putBoolean("voice_enabled", v).apply()
     fun lastVoiceCommand(ctx: Context): String = prefs(ctx).getString("last_voice", "") ?: ""
     fun setLastVoiceCommand(ctx: Context, v: String) = prefs(ctx).edit().putString("last_voice", v).apply()
+    fun lastScreenText(ctx: Context): String = prefs(ctx).getString("last_screen", "") ?: ""
+    fun setLastScreenText(ctx: Context, v: String) = prefs(ctx).edit().putString("last_screen", v).apply()
+    fun setLastScreenshotInfo(ctx: Context, v: String) = prefs(ctx).edit().putString("last_shot", v).apply()
 }
+

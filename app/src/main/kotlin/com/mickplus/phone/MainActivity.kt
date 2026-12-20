@@ -1,6 +1,7 @@
 package com.mickplus.phone
 
 import android.Manifest
+import android.app.role.RoleManager
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -32,6 +33,7 @@ class MainActivity : Activity() {
     private lateinit var linkView: TextView
     private lateinit var lastVoiceView: TextView
     private lateinit var groqStatusView: TextView
+    private lateinit var assistantView: TextView
 
     // Palette — deep green night theme, one accent.
     private val bg = Color.rgb(13, 18, 16)
@@ -142,6 +144,24 @@ class MainActivity : Activity() {
         statusView = body("")
         root.addView(statusView)
 
+        // 0. Default Digital Assistant (like Muse)
+        val assistCard = card()
+        assistCard.addView(title("၀။ Default Digital Assistant လုပ်ပါ"))
+        assistantView = body("")
+        assistCard.addView(assistantView)
+        assistCard.addView(body("Muse လိုပဲ Mick Plus ကို ဖုန်းရဲ့ default assistant လုပ်ထားရင် Home ကြာကြာနှိပ် / assist gesture နဲ့ ဘယ်နေရာကမဆို ခေါ်လို့ရတယ်။ Screen text နဲ့ screenshot ကိုလည်း ဖတ်လို့ရမယ်။\n\nအဆင့် ၁ — အောက်က ခလုတ်နှိပ်ပါ\nအဆင့် ၂ — Mick Plus ကို ရွေးပါ\nအဆင့် ၃ — Use text from screen နဲ့ Use screenshot ဖွင့်ထားပါ"))
+        assistCard.addView(primaryBtn("Default Assistant ရွေးရန်") {
+            requestAssistantRole()
+        })
+        assistCard.addView(ghostBtn("Digital assistant settings ဖွင့်ရန်") {
+            try { startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+            catch (_: Exception) {
+                try { startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+                catch (_: Exception) {}
+            }
+        })
+        root.addView(assistCard)
+
         // 1. Accessibility
         val accCard = card()
         accCard.addView(title("၁။ Personal Accessibility ဖွင့်ပါ"))
@@ -230,6 +250,35 @@ class MainActivity : Activity() {
         refresh()
     }
 
+    private fun isDefaultAssistant(): Boolean {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val rm = getSystemService(RoleManager::class.java)
+            if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_ASSISTANT))
+                return rm.isRoleHeld(RoleManager.ROLE_ASSISTANT)
+        }
+        val current = Settings.Secure.getString(contentResolver, "voice_interaction_service") ?: ""
+        return current.contains(packageName)
+    }
+
+    private fun requestAssistantRole() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val rm = getSystemService(RoleManager::class.java)
+            if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_ASSISTANT) &&
+                !rm.isRoleHeld(RoleManager.ROLE_ASSISTANT)) {
+                try {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_ASSISTANT), 42)
+                    return
+                } catch (_: Exception) {}
+            }
+        }
+        try { startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+        catch (_: Exception) {
+            try { startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+            catch (_: Exception) {}
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         RelayService.start(this)
@@ -237,6 +286,13 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
+        if (::assistantView.isInitialized) {
+            val isAssist = isDefaultAssistant()
+            assistantView.text = if (isAssist)
+                "✅ Mick Plus က Default Assistant ဖြစ်နေပြီ — Home ကြာကြာနှိပ်ပြီး ခေါ်ကြည့်ပါ"
+                else "⚠️ Default Assistant မဖြစ်သေးဘူး — အောက်က အဆင့်တွေ လုပ်ပေးပါ"
+            assistantView.setTextColor(if (isAssist) accent else warn)
+        }
         val accOn = ControlService.isEnabled(this)
         accessibilityView.text = if (accOn) "✅ ဖွင့်ပြီးသား — Muse avatar ပေါ်နေရမယ်"
             else "⚠️ မဖွင့်ရသေးဘူး — အောက်က အဆင့်တွေ လုပ်ပေးပါ"
@@ -251,3 +307,4 @@ class MainActivity : Activity() {
         lastVoiceView.text = "နောက်ဆုံးကြားတဲ့ အမိန့်: ${Prefs.lastVoiceCommand(this).ifEmpty { "(မရှိသေး)" }}"
     }
 }
+
