@@ -2,7 +2,7 @@
 
 Micka's own phone-control app: lets Muse see and control Micka's Android phone
 (screen, tap, type, apps) through an MCP server, via Micka's own relay at
-https://familiar-relay-indol.vercel.app
+https://familiar-relay-sanchit0212s-projects.vercel.app
 
 Based on [Familiar](https://github.com/sanchit0212s/familiar) by sanchit0212s,
 used under the MIT License (see LICENSE). Rebranded for Micka; no access keys

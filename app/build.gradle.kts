@@ -16,7 +16,7 @@ android {
         versionName = "0.1.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
         // The bridge address baked into this build, so the owner never has to type one.
         // Empty when the build was made without FAMILIAR_RELAY; the app then asks for it.
-        buildConfigField("String", "DEFAULT_RELAY", "\"${System.getenv("FAMILIAR_RELAY") ?: "https://familiar-relay-indol.vercel.app"}\"")
+        buildConfigField("String", "DEFAULT_RELAY", "\"https://familiar-relay-sanchit0212s-projects.vercel.app\"")
     }
 
     // Release builds are signed with the key named by FAMILIAR_KEYSTORE (CI restores it from a
