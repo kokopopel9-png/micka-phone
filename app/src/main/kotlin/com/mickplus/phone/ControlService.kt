@@ -5,6 +5,7 @@ import android.accessibilityservice.GestureDescription
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
@@ -81,9 +82,14 @@ class ControlService : AccessibilityService() {
         if (bubble != null) return
         val btn = Button(this).apply {
             text = "🎤"
-            textSize = 20f
-            setBackgroundColor(Color.argb(220, 20, 120, 70))
+            textSize = 22f
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(235, 16, 60, 44))
+                setStroke((2 * resources.displayMetrics.density).toInt(), Color.rgb(46, 204, 143))
+            }
             setTextColor(Color.WHITE)
+            elevation = 12f
         }
         val size = (56 * resources.displayMetrics.density).toInt()
         val params = overlayParams(size, size, 24, 300)
@@ -118,8 +124,13 @@ class ControlService : AccessibilityService() {
         }
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.argb(240, 24, 24, 28))
-            setPadding(36, 28, 36, 28)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 24 * resources.displayMetrics.density
+                setColor(Color.argb(245, 24, 33, 29))
+                setStroke((1 * resources.displayMetrics.density).toInt(), Color.rgb(42, 58, 50))
+            }
+            setPadding(48, 40, 48, 40)
         }
         layout.addView(TextView(this).apply {
             text = "Mick Plus — \"Muse\" လို့ ခေါ်ပြီး ပြောပါ"

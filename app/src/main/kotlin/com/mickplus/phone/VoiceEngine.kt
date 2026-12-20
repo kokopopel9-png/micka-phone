@@ -106,7 +106,7 @@ object VoiceEngine {
                 if (wav == null) { toast(ctx, "အသံ မကြားရဘူး"); return@thread }
                 val key = Prefs.whisperKey(ctx)
                 if (key.isEmpty()) {
-                    toast(ctx, "Whisper API key ထည့်ပေးပါ (Mick Plus settings)")
+                    toast(ctx, "Groq API key ထည့်ပေးပါ (Mick Plus ထဲမှာ)")
                     return@thread
                 }
                 val text = whisper(ctx, wav, key).trim()
@@ -191,8 +191,10 @@ object VoiceEngine {
             fun field(name: String, value: String) {
                 out.writeBytes("--$boundary\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n")
             }
-            field("model", "whisper-1")
+            field("model", Prefs.GROQ_MODEL)
             field("language", "my")
+            field("prompt", "မြန်မာဘာသာဖြင့် ပြောသော ဖုန်းအမိန့်များ။ Muse, Facebook, YouTube, TikTok, Telegram ဖွင့်ပေး။")
+            field("response_format", "json")
             out.writeBytes("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"command.wav\"\r\nContent-Type: audio/wav\r\n\r\n")
             out.write(wav)
             out.writeBytes("\r\n--$boundary--\r\n")
@@ -200,7 +202,7 @@ object VoiceEngine {
         val code = conn.responseCode
         val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
             ?.bufferedReader()?.readText() ?: ""
-        if (code !in 200..299) throw RuntimeException("Whisper HTTP $code")
+        if (code !in 200..299) throw RuntimeException("Groq HTTP $code ${body.take(160)}")
         return JSONObject(body).optString("text")
     }
 

@@ -7,9 +7,14 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
@@ -19,12 +24,33 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
+/** Mick Plus home — clean, professional Burmese UI. */
 class MainActivity : Activity() {
 
     private lateinit var statusView: TextView
     private lateinit var accessibilityView: TextView
     private lateinit var linkView: TextView
     private lateinit var lastVoiceView: TextView
+    private lateinit var groqStatusView: TextView
+
+    // Palette — deep green night theme, one accent.
+    private val bg = Color.rgb(13, 18, 16)
+    private val cardBg = Color.rgb(24, 33, 29)
+    private val cardStroke = Color.rgb(42, 58, 50)
+    private val accent = Color.rgb(46, 204, 143)
+    private val accentDark = Color.rgb(16, 60, 44)
+    private val textMain = Color.rgb(240, 247, 243)
+    private val textSoft = Color.rgb(176, 196, 186)
+    private val warn = Color.rgb(255, 193, 87)
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun rounded(fill: Int, radius: Int, stroke: Int? = null) = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = dp(radius).toFloat()
+        setColor(fill)
+        if (stroke != null) setStroke(dp(1), stroke)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,71 +61,102 @@ class MainActivity : Activity() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 2)
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(48, 56, 48, 56)
-            setBackgroundColor(Color.rgb(16, 20, 18))
-        }
-        fun title(text: String, size: Float = 26f) = TextView(this).apply {
-            this.text = text; textSize = size; setTextColor(Color.WHITE)
-            setPadding(0, 28, 0, 12)
+        fun title(text: String, size: Float = 20f) = TextView(this).apply {
+            this.text = text; textSize = size; setTextColor(textMain)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setPadding(0, 0, 0, dp(8))
         }
         fun body(text: String) = TextView(this).apply {
-            this.text = text; textSize = 15f; setTextColor(Color.rgb(200, 215, 205))
-            setPadding(0, 6, 0, 6)
+            this.text = text; textSize = 15f; setTextColor(textSoft)
+            setLineSpacing(dp(4).toFloat(), 1f)
+            setPadding(0, dp(2), 0, dp(8))
         }
         fun card(): LinearLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(28, 36, 32))
-            setPadding(36, 28, 36, 28)
+            background = rounded(cardBg, 20, cardStroke)
+            setPadding(dp(20), dp(18), dp(20), dp(18))
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = 24 }
+                .apply { topMargin = dp(16) }
         }
-        fun btn(text: String, action: () -> Unit) = Button(this).apply {
-            this.text = text; textSize = 16f
+        fun primaryBtn(text: String, action: () -> Unit) = Button(this).apply {
+            this.text = text; textSize = 16f; setTextColor(Color.WHITE)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            background = rounded(accentDark, 14, accent)
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(8) }
             setOnClickListener { action() }
         }
+        fun ghostBtn(text: String, action: () -> Unit) = Button(this).apply {
+            this.text = text; textSize = 15f; setTextColor(textSoft)
+            background = rounded(Color.TRANSPARENT, 14, cardStroke)
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(8) }
+            setOnClickListener { action() }
+        }
+        fun field(hintText: String, value: String, password: Boolean = false) = EditText(this).apply {
+            hint = hintText; setText(value)
+            textSize = 15f; setTextColor(textMain); setHintTextColor(Color.rgb(120, 140, 130))
+            background = rounded(Color.rgb(17, 24, 21), 14, cardStroke)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            if (password) inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(8) }
+        }
 
-        root.addView(title("Mick Plus v${BuildConfig.VERSION_NAME}"))
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(28), dp(20), dp(32))
+            setBackgroundColor(bg)
+        }
+
+        // Header
+        root.addView(TextView(this).apply {
+            text = "Mick Plus"; textSize = 32f; setTextColor(textMain)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        })
+        root.addView(TextView(this).apply {
+            text = "ဖုန်းကို အသံနဲ့ ခိုင်းရန်  •  v${BuildConfig.VERSION_NAME}"
+            textSize = 14f; setTextColor(accent); setPadding(0, dp(2), 0, dp(4))
+        })
         statusView = body("")
         root.addView(statusView)
 
-        // Accessibility setup card — always at the top.
+        // 1. Accessibility
         val accCard = card()
-        accCard.addView(title("၁။ Accessibility ဖွင့်ပါ", 20f))
+        accCard.addView(title("၁။ Accessibility ဖွင့်ပါ"))
         accessibilityView = body("")
         accCard.addView(accessibilityView)
-        accCard.addView(body("အဆင့် ၁ — အောက်က ခလုတ်နှိပ်ပါ\nအဆင့် ၂ — Installed apps / Downloaded apps ထဲက Mick Plus ကိုရွေးပါ\nအဆင့် ၃ — Use Mick Plus ကို ဖွင့်ပြီး Allow လုပ်ပါ\nဖွင့်ပြီးရင် 🎤 bubble က app တိုင်းပေါ်မှာ အမြဲပေါ်နေမယ်။"))
-        accCard.addView(btn("Accessibility Settings ဖွင့်ရန်") {
+        accCard.addView(body("အဆင့် ၁ — အောက်က ခလုတ်နှိပ်ပါ\nအဆင့် ၂ — Installed apps ထဲက Mick Plus ကိုရွေးပါ\nအဆင့် ၃ — Use Mick Plus ကို ဖွင့်ပြီး Allow လုပ်ပါ\n\nဖွင့်ပြီးရင် 🎤 bubble က app တိုင်းပေါ်မှာ အမြဲပေါ်နေမယ်။"))
+        accCard.addView(primaryBtn("Accessibility Settings ဖွင့်ရန်") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
         root.addView(accCard)
 
-        // Relay link card.
-        val linkCard = card()
-        linkCard.addView(title("၂။ Muse ချိတ်ရန် link", 20f))
-        linkView = body("")
-        linkCard.addView(linkView)
-        linkCard.addView(body("Relay: ${Prefs.RELAY_BASE} (ကိုယ့် relay)\nဒီ link ကို Muse ကိုပေးပါ။ Key ကို တခြားသူကို မပေးပါနဲ့။"))
-        linkCard.addView(btn("Link copy လုပ်ရန်") {
-            val cm = getSystemService(ClipboardManager::class.java)
-            cm.setPrimaryClip(ClipData.newPlainText("mickplus-link", Prefs.agentLink(this)))
-            Toast.makeText(this, "Copy ပြီးပြီ", Toast.LENGTH_SHORT).show()
-        })
-        linkCard.addView(btn("Key အသစ်လုပ်ရန်") {
-            Prefs.regenerateKey(this); refresh()
-            Toast.makeText(this, "Key အသစ်ဖြစ်ပြီ — link အသစ် Muse ကိုပေးပါ", Toast.LENGTH_LONG).show()
-        })
-        root.addView(linkCard)
-
-        // Voice card.
+        // 2. Voice / Groq
         val voiceCard = card()
-        voiceCard.addView(title("၃။ အသံနဲ့ ခိုင်းရန်", 20f))
-        voiceCard.addView(body("\"Muse\" လို့ ခေါ်ပြီး မြန်မာလို ဆက်ပြောပါ။ Whisper က စာပြောင်းပေးမယ်။"))
+        voiceCard.addView(title("၂။ အသံနဲ့ ခိုင်းရန် (Groq)"))
+        voiceCard.addView(body("\"Muse\" လို့ ခေါ်ပြီး မြန်မာလို ဆက်ပြောပါ။\nGroq Whisper က အသံကို မြန်မာစာ ပြောင်းပေးမယ်။"))
+        groqStatusView = body("")
+        voiceCard.addView(groqStatusView)
+        val keyField = field("Groq API key ထည့်ပါ (gsk_…)", Prefs.whisperKey(this), password = true)
+        voiceCard.addView(keyField)
+        voiceCard.addView(body("Key ကို console.groq.com မှာ free ယူလို့ရတယ်။ Key က ဒီဖုန်းထဲမှာပဲ သိမ်းတယ်။"))
+        voiceCard.addView(primaryBtn("Groq key သိမ်းရန်") {
+            Prefs.setWhisperKey(this, keyField.text.toString())
+            Prefs.setWhisperEndpoint(this, Prefs.GROQ_ENDPOINT)
+            Toast.makeText(this, "သိမ်းပြီးပြီ ✅", Toast.LENGTH_SHORT).show()
+            refresh()
+        })
         val voiceSwitch = Switch(this).apply {
-            text = "အမြဲနားထောင်ရန် (always listening)"
-            setTextColor(Color.WHITE); textSize = 16f
+            text = "အမြဲနားထောင်ရန်"
+            textSize = 16f; setTextColor(textMain)
+            setPadding(0, dp(14), 0, dp(4))
             isChecked = Prefs.voiceEnabled(this@MainActivity)
             setOnCheckedChangeListener { _, on ->
                 Prefs.setVoiceEnabled(this@MainActivity, on)
@@ -107,36 +164,54 @@ class MainActivity : Activity() {
             }
         }
         voiceCard.addView(voiceSwitch)
-        val keyField = EditText(this).apply {
-            hint = "Whisper API key (ကိုယ့် key ထည့်ပါ)"
-            setText(Prefs.whisperKey(this@MainActivity))
-            setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
-        }
-        voiceCard.addView(keyField)
-        val endpointField = EditText(this).apply {
-            hint = "Whisper endpoint"
-            setText(Prefs.whisperEndpoint(this@MainActivity))
-            setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
-        }
-        voiceCard.addView(endpointField)
-        voiceCard.addView(btn("Voice settings သိမ်းရန်") {
+        voiceCard.addView(ghostBtn("🎤 အခုပြောပြီး စမ်းရန်") {
             Prefs.setWhisperKey(this, keyField.text.toString())
-            Prefs.setWhisperEndpoint(this, endpointField.text.toString())
-            Toast.makeText(this, "သိမ်းပြီးပြီ", Toast.LENGTH_SHORT).show()
+            VoiceEngine.listenOnce(this)
         })
-        voiceCard.addView(btn("🎤 အခုပြောပြီး စမ်းရန်") { VoiceEngine.listenOnce(this) })
         lastVoiceView = body("")
         voiceCard.addView(lastVoiceView)
         root.addView(voiceCard)
 
+        // 3. Relay link
+        val linkCard = card()
+        linkCard.addView(title("၃။ Muse ချိတ်ရန်"))
+        linkView = TextView(this).apply {
+            textSize = 13f; setTextColor(accent)
+            background = rounded(Color.rgb(17, 24, 21), 14, cardStroke)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        linkCard.addView(linkView)
+        linkCard.addView(body("ကိုယ့် relay: ${Prefs.RELAY_BASE}\nLink ကို Muse ကိုပေးပါ။ Key ကို တခြားသူကို မပေးပါနဲ့။"))
+        linkCard.addView(primaryBtn("Link copy လုပ်ရန်") {
+            val cm = getSystemService(ClipboardManager::class.java)
+            cm.setPrimaryClip(ClipData.newPlainText("mickplus-link", Prefs.agentLink(this)))
+            Toast.makeText(this, "Copy ပြီးပြီ", Toast.LENGTH_SHORT).show()
+        })
+        linkCard.addView(ghostBtn("Key အသစ်လုပ်ရန်") {
+            Prefs.regenerateKey(this); refresh()
+            Toast.makeText(this, "Key အသစ်ဖြစ်ပြီ — link အသစ် Muse ကိုပေးပါ", Toast.LENGTH_LONG).show()
+        })
+        root.addView(linkCard)
+
+        // 4. Notifications
         val notifCard = card()
-        notifCard.addView(title("၄။ Notification ဖတ်ရန် (optional)", 20f))
-        notifCard.addView(btn("Notification access ဖွင့်ရန်") {
+        notifCard.addView(title("၄။ Notification ဖတ်ရန်"))
+        notifCard.addView(body("Optional — Muse က notification တွေ ဖတ်လို့ရအောင်။"))
+        notifCard.addView(ghostBtn("Notification access ဖွင့်ရန်") {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         })
         root.addView(notifCard)
 
-        setContentView(ScrollView(this).apply { addView(root) })
+        root.addView(TextView(this).apply {
+            text = "Mick Plus • ကိုယ့်ဖုန်း၊ ကိုယ့် relay"
+            textSize = 12f; setTextColor(Color.rgb(110, 130, 120))
+            gravity = Gravity.CENTER; setPadding(0, dp(24), 0, 0)
+        })
+
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(bg)
+            addView(root)
+        })
         refresh()
     }
 
@@ -148,10 +223,15 @@ class MainActivity : Activity() {
 
     private fun refresh() {
         val accOn = ControlService.isEnabled(this)
-        accessibilityView.text = if (accOn) "✅ Accessibility ဖွင့်ပြီးသား — 🎤 bubble ပေါ်နေရမယ်"
-            else "❌ Accessibility မဖွင့်ရသေးဘူး — အောက်က အဆင့်တွေ လုပ်ပေးပါ"
+        accessibilityView.text = if (accOn) "✅ ဖွင့်ပြီးသား — 🎤 bubble ပေါ်နေရမယ်"
+            else "⚠️ မဖွင့်ရသေးဘူး — အောက်က အဆင့်တွေ လုပ်ပေးပါ"
+        accessibilityView.setTextColor(if (accOn) accent else warn)
         statusView.text = if (Prefs.online) "🟢 Online — Muse ချိတ်လို့ရပြီ"
             else "🟡 ချိတ်နေတယ်… ${Prefs.lastError}"
+        groqStatusView.text = if (Prefs.whisperKey(this).isNotEmpty())
+            "✅ Groq key ထည့်ပြီးသား — အသံနဲ့ ခိုင်းလို့ရပြီ"
+            else "⚠️ Groq API key မထည့်ရသေးဘူး"
+        groqStatusView.setTextColor(if (Prefs.whisperKey(this).isNotEmpty()) accent else warn)
         linkView.text = Prefs.agentLink(this)
         lastVoiceView.text = "နောက်ဆုံးကြားတဲ့ အမိန့်: ${Prefs.lastVoiceCommand(this).ifEmpty { "(မရှိသေး)" }}"
     }

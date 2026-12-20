@@ -30,9 +30,14 @@ object Prefs {
 
     fun whisperKey(ctx: Context): String = prefs(ctx).getString("whisper_key", "") ?: ""
     fun setWhisperKey(ctx: Context, v: String) = prefs(ctx).edit().putString("whisper_key", v.trim()).apply()
-    fun whisperEndpoint(ctx: Context): String =
-        prefs(ctx).getString("whisper_endpoint", "https://api.openai.com/v1/audio/transcriptions")
-            ?: "https://api.openai.com/v1/audio/transcriptions"
+    const val GROQ_ENDPOINT = "https://api.groq.com/openai/v1/audio/transcriptions"
+    const val GROQ_MODEL = "whisper-large-v3-turbo"
+    fun whisperEndpoint(ctx: Context): String {
+        val saved = prefs(ctx).getString("whisper_endpoint", null)
+        // Migrate old OpenAI default to Groq.
+        if (saved.isNullOrBlank() || saved.contains("api.openai.com")) return GROQ_ENDPOINT
+        return saved
+    }
     fun setWhisperEndpoint(ctx: Context, v: String) =
         prefs(ctx).edit().putString("whisper_endpoint", v.trim()).apply()
     fun voiceEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean("voice_enabled", false)
