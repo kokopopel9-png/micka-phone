@@ -17,6 +17,7 @@ class ControlService : AccessibilityService() {
         instance = this
         Hub.start(applicationContext)
         voiceOverlay = VoiceOverlay(this).also { it.show() }
+        if (AlwaysListen.isOn(applicationContext)) AlwaysListen.start(applicationContext)
         // The owner has just flipped the switch on Android's Accessibility page because a
         // Familiar screen sent him there. Bring him back so he sees it worked, instead of
         // leaving him in Settings wondering what to do next. Not done on a plain restart
@@ -54,7 +55,7 @@ class ControlService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onDestroy() {
-        voiceOverlay?.hide(); voiceOverlay = null
+        voiceOverlay?.hide(); voiceOverlay = null; AlwaysListen.stop()
         if (instance === this) instance = null
         super.onDestroy()
     }

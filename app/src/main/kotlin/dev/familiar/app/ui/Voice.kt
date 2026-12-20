@@ -155,6 +155,29 @@ fun VoiceScreen(app: AppState, onBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(Space.section))
+        Text("Always-on voice (အမြဲနားထောင်)", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(Space.s))
+        Text(
+            "ဖွင့်ထားရင် mic အမြဲ နားထောင်နေပြီး \"Muse\" လို့ စပြောမှ command လုပ်မယ်။ " +
+                "⚠️ Battery ပိုကုန်တယ်၊ ပြောသမျှ အသံ STT (Groq) ဆီ ပို့တယ် — privacy သတိထားပါ။",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(Space.m))
+        var alwaysOn by remember { mutableStateOf(dev.familiar.app.AlwaysListen.isOn(context)) }
+        PrimaryButton(
+            text = if (alwaysOn) "🔴 Always-on ပိတ်မယ်" else "🟢 Always-on ဖွင့်မယ်",
+            onClick = {
+                if (!alwaysOn && ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                } else {
+                    alwaysOn = !alwaysOn
+                    dev.familiar.app.AlwaysListen.setOn(context, alwaysOn)
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Spacer(Modifier.height(Space.section))
         Text("STT setting (တစ်ဆင့်ခံ)", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(Space.s))
         Text(
