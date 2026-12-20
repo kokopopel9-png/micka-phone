@@ -49,6 +49,7 @@ class ControlService : AccessibilityService() {
     @Volatile var shotHeight = 0
     private var bubble: View? = null
     private var panel: View? = null
+    private var scrim: View? = null
     private val main = Handler(Looper.getMainLooper())
 
     override fun onServiceConnected() {
@@ -109,7 +110,8 @@ class ControlService : AccessibilityService() {
     private fun hideBubble() {
         bubble?.let { try { wm().removeView(it) } catch (_: Exception) {} }
         panel?.let { try { wm().removeView(it) } catch (_: Exception) {} }
-        bubble = null; panel = null
+        scrim?.let { try { wm().removeView(it) } catch (_: Exception) {} }
+        bubble = null; panel = null; scrim = null
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -129,11 +131,14 @@ class ControlService : AccessibilityService() {
         setOnClickListener { action() }
     }
 
+    private fun closePanel() {
+        panel?.let { try { wm().removeView(it) } catch (_: Exception) {} }
+        scrim?.let { try { wm().removeView(it) } catch (_: Exception) {} }
+        panel = null; scrim = null
+    }
+
     private fun togglePanel() {
-        if (panel != null) {
-            try { wm().removeView(panel) } catch (_: Exception) {}
-            panel = null; return
-        }
+        if (panel != null) { closePanel(); return }
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = GradientDrawable().apply {
@@ -167,6 +172,20 @@ class ControlService : AccessibilityService() {
             textSize = 13f; setTextColor(Color.rgb(46, 204, 143))
         })
         header.addView(titles)
+        header.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+        })
+        header.addView(TextView(this).apply {
+            text = "✕"; textSize = 18f; setTextColor(Color.rgb(176, 196, 186))
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(32, 44, 38))
+                setStroke(dp(1), Color.rgb(52, 72, 62))
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(36))
+            setOnClickListener { closePanel() }
+        })
         layout.addView(header)
 
         val last = Prefs.lastVoiceCommand(this)
@@ -180,22 +199,19 @@ class ControlService : AccessibilityService() {
             btns.forEach { r.addView(it) }
             layout.addView(r)
         }
-        row(panelBtn("🎤 အသံနဲ့ ခိုင်းရန်", true) { togglePanel(); VoiceEngine.listenOnce(this) })
-        row(
-            panelBtn("🏠 Home", false) { togglePanel(); global(GLOBAL_ACTION_HOME) },
-            panelBtn("Facebook", false) { togglePanel(); Thread { ToolEngine.openApp(this, "Facebook") }.start() }
-        )
-        row(
-            panelBtn("YouTube", false) { togglePanel(); Thread { ToolEngine.openApp(this, "YouTube") }.start() },
-            panelBtn("Messages", false) { togglePanel(); Thread { ToolEngine.openApp(this, "Messages") }.start() }
-        )
-        row(panelBtn("Mick Plus ဖွင့်ရန်", false) {
-            togglePanel()
-            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        })
+        row(panelBtn("🎤 အသံနဲ့ ခိုင်းရန်", true) { closePanel(); VoiceEngine.listenOnce(this) })
         val w = dp(300)
-        try { wm().addView(layout, overlayParams(w, WindowManager.LayoutParams.WRAP_CONTENT, 16, 440)); panel = layout }
-        catch (_: Exception) {}
+        try {
+            val outside = View(this).apply {
+                setBackgroundColor(Color.argb(90, 0, 0, 0))
+                setOnClickListener { closePanel() }
+            }
+            wm().addView(outside, overlayParams(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT, 0, 0))
+            scrim = outside
+            wm().addView(layout, overlayParams(w, WindowManager.LayoutParams.WRAP_CONTENT, 16, 440)); panel = layout
+        } catch (_: Exception) { closePanel() }
     }
 
     // ---- screen reading ----------------------------------------------------
