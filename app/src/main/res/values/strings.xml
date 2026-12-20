@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_description">Lets AI agents you connect read this screen and tap, type and swipe on it, so they can use the phone for you. Only agents holding this phone\'s access key can reach it.</string>
+    <string name="app_name">Mick Plus</string>
+    <string name="service_description">Mick Plus က Muse ကို ဖုန်း control လုပ်ခွင့်ပေးပြီး အသံနဲ့ ခိုင်းလို့ရအောင် လုပ်ပေးတယ်။</string>
 </resources>

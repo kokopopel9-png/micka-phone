@@ -1,4 +1,4 @@
-// Familiar relay for Vercel. Same three endpoints as ../relay/server.mjs, but with no
+// Mick Plus relay for Vercel. Same three endpoints as ../relay/server.mjs, but with no
 // memory of its own: separate requests may land on separate instances, so requests wait
 // in a Vercel Queue and answers wait in the Runtime Cache until the other side collects them.
 //
@@ -94,7 +94,7 @@ function answerLocally(body) {
       result: {
         protocolVersion: SUPPORTED.includes(asked) ? asked : SUPPORTED[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'familiar-phone', version: '0.1.0' },
+        serverInfo: { name: 'mick-plus', version: '0.1.0' },
         instructions: 'This server is a real Android phone. Start with the screenshot tool; act on elements by their number.',
       },
     })

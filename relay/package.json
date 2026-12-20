@@ -1,8 +1,1 @@
-{
-  "name": "familiar-relay",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": { "start": "node server.mjs" },
-  "engines": { "node": ">=18" }
-}
+Removed in Mick Plus v2.0 rewrite from scratch.
