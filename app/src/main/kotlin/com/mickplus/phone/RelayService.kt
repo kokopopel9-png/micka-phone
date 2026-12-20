@@ -41,19 +41,19 @@ class RelayService : Service() {
         while (running) {
             try {
                 val client = RelayClient(Prefs.RELAY_BASE, Prefs.key(applicationContext))
-                val (req, idleMs) = client.poll(20)
+                val (req, idleMs) = client.poll(25)
                 Prefs.online = true
                 Prefs.lastError = ""
                 if (req != null) {
                     val answer = try { engine.handle(req.body) } catch (e: Exception) { null }
                     client.reply(req.id, answer)
                 } else if (idleMs > 0) {
-                    Thread.sleep(idleMs.coerceIn(1000, 15000))
+                    Thread.sleep(idleMs.coerceIn(0, 1000))
                 }
             } catch (e: Exception) {
                 Prefs.online = false
                 Prefs.lastError = e.message ?: e.javaClass.simpleName
-                Thread.sleep(5000)
+                Thread.sleep(2000)
             }
         }
     }
