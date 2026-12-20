@@ -42,7 +42,10 @@ class MickAssistantSessionService : VoiceInteractionSessionService() {
 class MickAssistantSession(ctx: android.content.Context) : VoiceInteractionSession(ctx) {
 
     private var statusView: TextView? = null
+    private var transcriptView: TextView? = null
     private var screenView: TextView? = null
+    @Volatile private var panelActive = false
+    private val transcriptLog = StringBuilder()
     private var screenshotNote = ""
 
     private val bg = Color.rgb(13, 18, 16)
@@ -112,6 +115,40 @@ class MickAssistantSession(ctx: android.content.Context) : VoiceInteractionSessi
         return out.toString().trim()
     }
 
+    override fun onShow(args: Bundle?, showFlags: Int) {
+        super.onShow(args, showFlags)
+        panelActive = true
+        listenLoop()
+    }
+
+    override fun onHide() {
+        panelActive = false
+        super.onHide()
+    }
+
+    /** Continuous conversation: everything spoken is auto-sent, no Send button. */
+    private fun listenLoop() {
+        if (!panelActive) return
+        statusView?.text = "နားထောင်နေတယ်… ပြောသမျှ အလိုအလျောက် ပို့ပေးမယ် 🎤"
+        VoiceEngine.listenOnce(context) { text, err ->
+            if (!panelActive) return@listenOnce
+            when {
+                text != null -> {
+                    // Auto-send: transcript already stored for Muse + command executed
+                    // inside VoiceEngine; here we just show it and keep listening.
+                    if (transcriptLog.isNotEmpty()) transcriptLog.append("\n")
+                    transcriptLog.append("🗣️ ").append(text).append("  ✓ ပို့ပြီး")
+                    transcriptView?.text = transcriptLog.toString()
+                    statusView?.text = "✓ ပို့ပြီး — ဆက်ပြောပါ 🎤"
+                }
+                err != null -> statusView?.text = err
+                else -> statusView?.text = "နားမလည်လိုက်ဘူး — ထပ်ပြောပါ 🎤"
+            }
+            android.os.Handler(android.os.Looper.getMainLooper())
+                .postDelayed({ listenLoop() }, 800)
+        }
+    }
+
     override fun onCreateContentView(): View {
         val ctx = context
         RelayService.start(ctx)
@@ -161,18 +198,10 @@ class MickAssistantSession(ctx: android.content.Context) : VoiceInteractionSessi
         header.addView(titles)
         root.addView(header)
 
-        statusView = body("မြန်မာလို ပြောပြီး ခိုင်းပါ 🎤")
+        statusView = body("မြန်မာလို ပြောပါ — Send နှိပ်စရာမလိုဘူး၊ ပြောသမျှ အလိုအလျောက် ပို့ပေးမယ် 🎤")
         root.addView(statusView)
-        root.addView(primaryBtn("🎤 အသံနဲ့ ခိုင်းရန်") {
-            statusView?.text = "နားထောင်နေတယ်… ပြောပါ 🎤"
-            VoiceEngine.listenOnce(ctx) { text, err ->
-                statusView?.text = when {
-                    text != null -> "ကြားတယ်: $text"
-                    err != null -> err
-                    else -> "နားမလည်လိုက်ဘူး"
-                }
-            }
-        })
+        transcriptView = body("", 16f, textMain)
+        root.addView(transcriptView)
 
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         fun quick(label: String, app: String) = ghostBtn(label) {
