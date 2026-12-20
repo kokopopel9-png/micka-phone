@@ -65,7 +65,8 @@ object ToolEngine {
 
     private fun acted(args: JSONObject, action: () -> String): ToolOutcome {
         val note = action()
-        Thread.sleep(700)
+        if (!args.optBoolean("observe", true)) return ToolOutcome(note)
+        Thread.sleep(args.optInt("settle_ms", 250).coerceIn(0, 3000).toLong())
         val after = observe(args.optBoolean("screenshot", false))
         return ToolOutcome(note + "\n\n" + after.text, after.imageBase64)
     }
@@ -99,8 +100,8 @@ object ToolEngine {
                     }
                     else -> throw IllegalArgumentException("Give element or coordinate")
                 }
-                val dur = if (args.optBoolean("long")) 700L else 90L
-                repeat(args.optInt("count", 1).coerceIn(1, 2)) { s.gesture(x, y, x, y, dur); Thread.sleep(150) }
+                val dur = if (args.optBoolean("long")) 600L else 60L
+                repeat(args.optInt("count", 1).coerceIn(1, 2)) { s.gesture(x, y, x, y, dur); Thread.sleep(80) }
                 "Tapped ($x,$y)"
             }
         },
@@ -162,7 +163,7 @@ object ToolEngine {
                     val e = s.elements.getOrNull(args.optInt("element"))
                         ?: throw IllegalArgumentException("No such element")
                     s.gesture(e.bounds.centerX(), e.bounds.centerY(), e.bounds.centerX(), e.bounds.centerY(), 90)
-                    Thread.sleep(500)
+                    Thread.sleep(250)
                 }
                 val text = args.optString("text")
                 val node = s.focusedEditable()
@@ -181,7 +182,7 @@ object ToolEngine {
                     node?.performAction(AccessibilityNodeInfo.ACTION_PASTE)
                 }
                 if (args.optBoolean("submit")) {
-                    Thread.sleep(300)
+                    Thread.sleep(120)
                     if (Build.VERSION.SDK_INT >= 30) node?.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
                 }
                 "Typed"
@@ -209,7 +210,7 @@ object ToolEngine {
                         "volume_down" -> volume(ctx, false)
                         else -> throw IllegalArgumentException("Unknown key: $name")
                     }
-                    Thread.sleep(200)
+                    Thread.sleep(80)
                 }
                 "Key $name"
             }
@@ -254,6 +255,31 @@ object ToolEngine {
                 ToolOutcome("Clipboard set")
             } else {
                 ToolOutcome(cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString() ?: "(empty)")
+            }
+        },
+
+        ToolSpec("batch", "Run several actions in ONE request: actions=[{tool,args}...] e.g. tap then type then key. No screen read between actions; one observe at end unless observe=false.",
+            JSONObject().put("actions", JSONObject().put("type", "array"))
+                .put("observe", prop("boolean", "Observe at end. Default true."))
+                .put("screenshot", prop("boolean", "Return picture at end")),
+            required = listOf("actions")) { args ->
+            val all = tools(ctx).associateBy { it.name }
+            val notes = mutableListOf<String>()
+            val arr = args.optJSONArray("actions") ?: JSONArray()
+            for (i in 0 until arr.length()) {
+                val a = arr.optJSONObject(i) ?: continue
+                val name = a.optString("tool")
+                if (name == "batch") throw IllegalArgumentException("No nested batch")
+                val spec = all[name] ?: throw IllegalArgumentException("Unknown tool: $name")
+                val sub = a.optJSONObject("args") ?: JSONObject()
+                sub.put("observe", false)
+                notes += spec.run(sub).text.lineSequence().firstOrNull() ?: name
+            }
+            if (!args.optBoolean("observe", true)) ToolOutcome(notes.joinToString("\n"))
+            else {
+                Thread.sleep(250)
+                val after = observe(args.optBoolean("screenshot", false))
+                ToolOutcome(notes.joinToString("\n") + "\n\n" + after.text, after.imageBase64)
             }
         },
 

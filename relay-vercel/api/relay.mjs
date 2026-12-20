@@ -122,7 +122,7 @@ async function poll(request, url) {
     const hot = await cache.get(`hot:${channel}`)
     if (!hot) return new Response(null, { status: 204, headers: { 'X-Familiar-Idle-Ms': String(IDLE_MS) } })
     if (Date.now() - started >= hold) return new Response(null, { status: 204 })
-    await sleep(500)
+    await sleep(100)
   }
 }
 
@@ -168,7 +168,7 @@ async function mcp(request, url) {
       try { if (JSON.parse(body).method === 'tools/list' && JSON.parse(answer.body).result) await cache.set(`tools:${channel}`, answer.body, { ttl: 2592000 }) } catch {}
       return json(200, answer.body)
     }
-    await sleep(Date.now() - started < 3000 ? 150 : 300)
+    await sleep(50)
   }
   return json(200, rpcError(body, 'The phone did not answer in time.'))
 }

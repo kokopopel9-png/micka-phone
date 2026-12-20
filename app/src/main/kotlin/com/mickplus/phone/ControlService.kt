@@ -242,12 +242,12 @@ class ControlService : AccessibilityService() {
                         val bmp = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
                         if (bmp != null) {
                             val soft = bmp.copy(Bitmap.Config.ARGB_8888, false)
-                            val scale = 600f / soft.width
+                            val scale = 480f / soft.width
                             val scaled = if (scale < 1f)
-                                Bitmap.createScaledBitmap(soft, 600, (soft.height * scale).toInt(), true) else soft
+                                Bitmap.createScaledBitmap(soft, 480, (soft.height * scale).toInt(), true) else soft
                             shotWidth = scaled.width; shotHeight = scaled.height
                             val baos = ByteArrayOutputStream()
-                            scaled.compress(Bitmap.CompressFormat.JPEG, 72, baos)
+                            scaled.compress(Bitmap.CompressFormat.JPEG, 60, baos)
                             bytes = baos.toByteArray()
                         }
                         buffer.close()
