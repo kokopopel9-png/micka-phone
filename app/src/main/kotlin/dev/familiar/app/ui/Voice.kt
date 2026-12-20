@@ -31,13 +31,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
-import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 
 // Voice command: record Burmese speech, transcribe with a Whisper-compatible
 // middleman STT (Groq by default, OpenAI optional) using the owner's own API
@@ -105,7 +101,7 @@ fun VoiceScreen(app: AppState, onBack: () -> Unit) {
         busy = true; status = "Whisper နဲ့ စာပြောင်းနေတယ်…"
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching { transcribe(file, provider, apiKey.trim()) }
+                runCatching { dev.familiar.app.VoiceStt.transcribe(context, file) }
             }
             busy = false
             result.onSuccess { text ->
@@ -154,7 +150,7 @@ fun VoiceScreen(app: AppState, onBack: () -> Unit) {
             }, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(Space.s))
             SecondaryButton(text = "▶ App ဖွင့်တဲ့ command ဆို တန်းလုပ်ရန်", onClick = {
-                status = openAppFromCommand(context, transcript)
+                status = dev.familiar.app.VoiceStt.openAppFromCommand(context, transcript)
             }, modifier = Modifier.fillMaxWidth())
         }
 
@@ -188,51 +184,3 @@ fun VoiceScreen(app: AppState, onBack: () -> Unit) {
     }
 }
 
-/** Whisper-compatible transcription; language=my forces Burmese. */
-private fun transcribe(file: File, provider: String, apiKey: String): String {
-    val (endpoint, model) = if (provider == "openai")
-        "https://api.openai.com/v1/audio/transcriptions" to "whisper-1"
-    else
-        "https://api.groq.com/openai/v1/audio/transcriptions" to "whisper-large-v3"
-    val boundary = "----micka" + UUID.randomUUID().toString().replace("-", "")
-    val conn = URL(endpoint).openConnection() as HttpURLConnection
-    conn.requestMethod = "POST"
-    conn.doOutput = true
-    conn.connectTimeout = 30_000; conn.readTimeout = 60_000
-    conn.setRequestProperty("Authorization", "Bearer $apiKey")
-    conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
-    conn.outputStream.use { out ->
-        fun field(name: String, value: String) {
-            out.write("--$boundary\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n".toByteArray())
-        }
-        field("model", model)
-        field("language", "my")
-        field("prompt", "မြန်မာဘာသာဖြင့် ပြောသော ဖုန်းအမိန့်များ။ Facebook, YouTube, TikTok, Telegram ဖွင့်ပေး။")
-        field("response_format", "json")
-        out.write("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"voice.m4a\"\r\nContent-Type: audio/mp4\r\n\r\n".toByteArray())
-        file.inputStream().use { it.copyTo(out) }
-        out.write("\r\n--$boundary--\r\n".toByteArray())
-    }
-    val code = conn.responseCode
-    val body = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.readText() ?: ""
-    if (code !in 200..299) throw RuntimeException("HTTP $code ${body.take(200)}")
-    val text = JSONObject(body).optString("text").trim()
-    if (text.isEmpty()) throw RuntimeException("စာ မရလိုက်ဘူး")
-    return text
-}
-
-/** Local quick action: "Facebook ဖွင့်ပေး" style commands open the named app. */
-private fun openAppFromCommand(context: Context, command: String): String {
-    val pm = context.packageManager
-    val apps = pm.getInstalledApplications(PackageManager.GET_META_DATA)
-    val lower = command.lowercase()
-    val match = apps.firstOrNull { app ->
-        val label = pm.getApplicationLabel(app).toString()
-        label.length > 2 && lower.contains(label.lowercase())
-    } ?: return "App နာမည် မတွေ့ဘူး — Copy လုပ်ပြီး Muse ကို ပို့ပါ"
-    val intent = pm.getLaunchIntentForPackage(match.packageName)
-        ?: return "အဲဒီ app ဖွင့်လို့မရဘူး"
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    context.startActivity(intent)
-    return "${pm.getApplicationLabel(match)} ဖွင့်ပြီးပြီ"
-}
