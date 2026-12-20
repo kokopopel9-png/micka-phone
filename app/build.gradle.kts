@@ -13,7 +13,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 100 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "1.1.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        versionName = "1.2.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
         // The bridge address baked into this build, so the owner never has to type one.
         // Empty when the build was made without FAMILIAR_RELAY; the app then asks for it.
         buildConfigField("String", "DEFAULT_RELAY", "\"https://familiar-relay-indol.vercel.app\"")

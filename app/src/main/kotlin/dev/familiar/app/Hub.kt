@@ -10,7 +10,7 @@ import java.security.SecureRandom
 
 /** Owns the settings and the two ways in: the local server and the relay link. */
 object Hub {
-    const val VERSION = "1.1"
+    const val VERSION = "1.2"
     const val PORT = 8765
 
     /** Micka's own relay. The only relay this build ever uses or displays. */

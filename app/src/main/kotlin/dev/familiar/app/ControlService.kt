@@ -40,6 +40,7 @@ class ControlService : AccessibilityService() {
         lastEventAt = SystemClock.uptimeMillis()
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
             lastWindowChangeAt = lastEventAt
+            voiceOverlay?.show() // bubble stays visible over every app, always
         }
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
             lastContentChangeAt = lastEventAt

@@ -14,7 +14,9 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
+import android.widget.LinearLayout
 import android.widget.TextView
+import android.content.Intent
 import android.widget.Toast
 import java.io.File
 import kotlin.concurrent.thread
@@ -30,6 +32,7 @@ class VoiceOverlay(private val service: AccessibilityService) {
     private val wm = service.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val main = Handler(Looper.getMainLooper())
     private var button: TextView? = null
+    private var panel: LinearLayout? = null
     private var recorder: MediaRecorder? = null
     private var audioFile: File? = null
     private var recording = false
@@ -71,11 +74,12 @@ class VoiceOverlay(private val service: AccessibilityService) {
                 else -> false
             }
         }
-        view.setOnLongClickListener { hide(); toast("Mic ဖျောက်ထားတယ် — Accessibility ပိတ်ပြီး ပြန်ဖွင့်ရင် ပြန်ပေါ်မယ်"); true }
+        view.setOnLongClickListener { openApp(); true }
         try { wm.addView(view, params); button = view } catch (_: Exception) {}
     }
 
     fun hide() {
+        hidePanel()
         button?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         button = null
         try { recorder?.release() } catch (_: Exception) {}
@@ -86,12 +90,54 @@ class VoiceOverlay(private val service: AccessibilityService) {
 
     private fun onTap(view: TextView) {
         if (busy) return
-        if (recording) stopAndTranscribe(view) else startRecording(view)
+        if (recording) { stopAndTranscribe(view); return }
+        togglePanel(view)
+    }
+
+    private fun openApp() {
+        hidePanel()
+        try {
+            service.startActivity(Intent().setClassName(service, "dev.familiar.app.MainActivity")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        } catch (_: Exception) {}
+    }
+
+    private fun hidePanel() {
+        panel?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        panel = null
+    }
+
+    /** Command panel opened by tapping the always-visible bubble. */
+    private fun togglePanel(bubble: TextView) {
+        if (panel != null) { hidePanel(); return }
+        val density = service.resources.displayMetrics.density
+        fun btn(label: String, action: () -> Unit) = TextView(service).apply {
+            text = label; textSize = 16f; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            val pad = (14 * density).toInt(); setPadding(pad, pad, pad, pad)
+            setOnClickListener { action() }
+        }
+        val box = LinearLayout(service).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                cornerRadius = 24 * density; setColor(0xF21E1B2E.toInt())
+            }
+            addView(btn("🎤  အသံနဲ့ ခိုင်းရန်") { hidePanel(); startRecording(bubble) })
+            addView(btn("🏠  Mick Plus ဖွင့်ရန်") { openApp() })
+            addView(btn("✕  ပိတ်ရန်") { hidePanel() })
+        }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT,
+        ).apply { gravity = Gravity.TOP or Gravity.END; x = (12 * density).toInt(); y = (230 * density).toInt() }
+        try { wm.addView(box, params); panel = box } catch (_: Exception) { startRecording(bubble) }
     }
 
     private fun startRecording(view: TextView) {
         if (VoiceStt.apiKey(service).isBlank()) {
-            toast("အရင် Mick Plus > အသံနဲ့ ခိုင်းရန် မှာ Groq API key ထည့်ပါ"); return
+            toast("Groq API key အရင်ထည့်ပါ"); openApp(); return
         }
         val file = File(service.cacheDir, "voice-overlay.m4a")
         val rec = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(service) else @Suppress("DEPRECATION") MediaRecorder()

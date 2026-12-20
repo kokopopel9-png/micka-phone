@@ -182,7 +182,7 @@ fun HomeScreen(app: AppState, go: (Page) -> Unit) {
         // 1. Header.
         Row(modifier = Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Mick Plus v1.1",
+                text = "Mick Plus v1.2",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
