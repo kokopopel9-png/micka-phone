@@ -115,21 +115,36 @@ class MainActivity : Activity() {
             setBackgroundColor(bg)
         }
 
-        // Header
-        root.addView(TextView(this).apply {
+        // Header — Muse personal assistant avatar + name
+        val headerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        headerRow.addView(AvatarView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(84), dp(102))
+        })
+        val headerTitles = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(10), 0, 0)
+        }
+        headerTitles.addView(TextView(this).apply {
             text = "Mick Plus"; textSize = 32f; setTextColor(textMain)
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         })
-        root.addView(TextView(this).apply {
+        headerTitles.addView(TextView(this).apply {
+            text = "Muse — ကိုယ်ပိုင် assistant"
+            textSize = 15f; setTextColor(textSoft); setPadding(0, dp(2), 0, 0)
+        })
+        headerTitles.addView(TextView(this).apply {
             text = "ဖုန်းကို အသံနဲ့ ခိုင်းရန်  •  v${BuildConfig.VERSION_NAME}"
             textSize = 14f; setTextColor(accent); setPadding(0, dp(2), 0, dp(4))
         })
+        headerRow.addView(headerTitles)
+        root.addView(headerRow)
+        root.addView(body("Muse avatar က app တိုင်းပေါ်မှာ အမြဲပေါ်နေမယ် — နှိပ်ရင် panel ပွင့်ပြီး အသံနဲ့ ခိုင်းလို့ရတယ်၊ drag ဆွဲပြီး ရွှေ့လို့လည်း ရတယ်။"))
         statusView = body("")
         root.addView(statusView)
 
         // 1. Accessibility
         val accCard = card()
-        accCard.addView(title("၁။ Accessibility ဖွင့်ပါ"))
+        accCard.addView(title("၁။ Personal Accessibility ဖွင့်ပါ"))
         accessibilityView = body("")
         accCard.addView(accessibilityView)
         accCard.addView(body("အဆင့် ၁ — အောက်က ခလုတ်နှိပ်ပါ\nအဆင့် ၂ — Installed apps ထဲက Mick Plus ကိုရွေးပါ\nအဆင့် ၃ — Use Mick Plus ကို ဖွင့်ပြီး Allow လုပ်ပါ\n\nဖွင့်ပြီးရင် Muse avatar က app တိုင်းပေါ်မှာ အမြဲပေါ်နေမယ်။"))
