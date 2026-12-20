@@ -7,115 +7,131 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.view.View
+import kotlin.math.sin
 
 /**
- * Muse personal-assistant avatar: a drawn character (teal hoodie, like Micka's
- * Muse avatar) inside a dark circle with a green ring and a "Muse" name pill.
- * This is the always-present Personal Accessibility presence — not a mic button.
+ * Cute little creature popup button for Mick Plus.
+ * Idle: gentle bob + blinking, calm smile.
+ * Listening/speaking: ears perk up, eyes wide, mouth open, animated sound-wave
+ * rings pulse with voice level. Returns to idle automatically when done.
  */
 class AvatarView(ctx: Context) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
 
+    companion object {
+        @Volatile var listening = false
+        @Volatile var level = 0f // 0..1 voice level while listening
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width.toFloat(); val h = height.toFloat()
+        val t = System.currentTimeMillis()
         val cx = w / 2f
-        val r = w * 0.46f
-        val cy = r + h * 0.02f
+        val listeningNow = listening
+        // gentle idle bob; bigger bounce while listening
+        val bob = if (listeningNow) sin(t / 140.0).toFloat() * h * 0.03f
+                  else sin(t / 600.0).toFloat() * h * 0.015f
+        val r = w * 0.34f
+        val cy = h * 0.52f + bob
+
+        // listening sound-wave rings
+        if (listeningNow) {
+            for (i in 0..2) {
+                val phase = ((t / 700.0) + i / 3.0) % 1.0
+                val rr = r * (1.15f + phase.toFloat() * 0.75f) * (1f + level * 0.25f)
+                p.style = Paint.Style.STROKE
+                p.strokeWidth = w * 0.03f
+                p.color = Color.argb(((1 - phase) * 170).toInt(), 46, 204, 143)
+                canvas.drawCircle(cx, cy, rr, p)
+            }
+            p.style = Paint.Style.FILL
+        }
 
         // soft shadow
-        p.color = Color.argb(90, 0, 0, 0)
-        canvas.drawCircle(cx, cy + h * 0.015f, r, p)
-        // dark circle backdrop
-        p.color = Color.rgb(18, 24, 22)
-        canvas.drawCircle(cx, cy, r, p)
+        p.color = Color.argb(70, 0, 0, 0)
+        canvas.drawOval(RectF(cx - r * 0.8f, cy + r * 0.95f, cx + r * 0.8f, cy + r * 1.18f), p)
 
-        canvas.save()
-        val clip = Path().apply { addCircle(cx, cy, r * 0.97f, Path.Direction.CW) }
-        canvas.clipPath(clip)
+        // ears (perk up while listening)
+        val earLift = if (listeningNow) r * 0.22f else 0f
+        p.color = Color.rgb(38, 168, 132)
+        for (side in intArrayOf(-1, 1)) {
+            val ex = cx + side * r * 0.62f
+            val ey = cy - r * 0.78f - earLift
+            val ear = Path().apply {
+                moveTo(ex - r * 0.28f, ey + r * 0.35f)
+                quadraticBezierTo(ex, ey - r * 0.55f, ex + r * 0.28f, ey + r * 0.35f)
+                close()
+            }
+            canvas.drawPath(ear, p)
+            p.color = Color.rgb(255, 183, 197)
+            canvas.drawCircle(ex, ey + r * 0.08f, r * 0.13f, p)
+            p.color = Color.rgb(38, 168, 132)
+        }
 
-        // hoodie body (teal)
-        p.color = Color.rgb(23, 122, 117)
-        canvas.drawRoundRect(RectF(cx - r * 0.62f, cy + r * 0.28f, cx + r * 0.62f, cy + r * 1.25f), r * 0.45f, r * 0.45f, p)
-        // hoodie pocket + zipper
-        p.color = Color.rgb(17, 95, 91)
-        canvas.drawRoundRect(RectF(cx - r * 0.34f, cy + r * 0.78f, cx + r * 0.34f, cy + r * 1.1f), r * 0.12f, r * 0.12f, p)
-        p.color = Color.rgb(190, 220, 214); p.strokeWidth = r * 0.045f; p.style = Paint.Style.STROKE
-        canvas.drawLine(cx, cy + r * 0.34f, cx, cy + r * 0.82f, p)
-        p.style = Paint.Style.FILL
-        // drawstrings
-        p.color = Color.rgb(240, 240, 235); p.strokeWidth = r * 0.05f; p.style = Paint.Style.STROKE
-        canvas.drawLine(cx - r * 0.14f, cy + r * 0.36f, cx - r * 0.18f, cy + r * 0.58f, p)
-        canvas.drawLine(cx + r * 0.14f, cy + r * 0.36f, cx + r * 0.18f, cy + r * 0.58f, p)
-        p.style = Paint.Style.FILL
-
-        // neck + face
-        p.color = Color.rgb(238, 183, 148)
-        canvas.drawRoundRect(RectF(cx - r * 0.13f, cy + r * 0.12f, cx + r * 0.13f, cy + r * 0.4f), r * 0.1f, r * 0.1f, p)
-        p.color = Color.rgb(248, 205, 172)
-        canvas.drawOval(RectF(cx - r * 0.42f, cy - r * 0.72f, cx + r * 0.42f, cy + r * 0.28f), p)
-        // ears
-        canvas.drawCircle(cx - r * 0.42f, cy - r * 0.18f, r * 0.11f, p)
-        canvas.drawCircle(cx + r * 0.42f, cy - r * 0.18f, r * 0.11f, p)
-
-        // hair (dark brown, swept fringe)
-        p.color = Color.rgb(74, 48, 36)
-        val hair = Path().apply {
-            moveTo(cx - r * 0.46f, cy - r * 0.28f)
-            cubicTo(cx - r * 0.5f, cy - r * 0.95f, cx + r * 0.5f, cy - r * 0.95f, cx + r * 0.46f, cy - r * 0.28f)
-            cubicTo(cx + r * 0.3f, cy - r * 0.55f, cx + r * 0.12f, cy - r * 0.42f, cx - r * 0.02f, cy - r * 0.52f)
-            cubicTo(cx - r * 0.2f, cy - r * 0.62f, cx - r * 0.34f, cy - r * 0.45f, cx - r * 0.46f, cy - r * 0.28f)
+        // body: round mint blob
+        p.color = Color.rgb(94, 234, 188)
+        canvas.drawOval(RectF(cx - r, cy - r * 0.92f, cx + r, cy + r), p)
+        // belly
+        p.color = Color.rgb(220, 252, 240)
+        canvas.drawOval(RectF(cx - r * 0.52f, cy + r * 0.18f, cx + r * 0.52f, cy + r * 0.92f), p)
+        // tiny feet
+        p.color = Color.rgb(38, 168, 132)
+        canvas.drawOval(RectF(cx - r * 0.62f, cy + r * 0.82f, cx - r * 0.18f, cy + r * 1.05f), p)
+        canvas.drawOval(RectF(cx + r * 0.18f, cy + r * 0.82f, cx + r * 0.62f, cy + r * 1.05f), p)
+        // leaf sprout on head
+        p.color = Color.rgb(46, 204, 143)
+        val leaf = Path().apply {
+            moveTo(cx, cy - r * 0.9f)
+            quadraticBezierTo(cx + r * 0.42f, cy - r * 1.28f, cx + r * 0.5f, cy - r * 0.92f)
+            quadraticBezierTo(cx + r * 0.22f, cy - r * 0.78f, cx, cy - r * 0.9f)
             close()
         }
-        canvas.drawPath(hair, p)
+        canvas.drawPath(leaf, p)
 
-        // eyes
-        p.color = Color.rgb(40, 28, 22)
-        canvas.drawOval(RectF(cx - r * 0.24f, cy - r * 0.28f, cx - r * 0.11f, cy - r * 0.1f), p)
-        canvas.drawOval(RectF(cx + r * 0.11f, cy - r * 0.28f, cx + r * 0.24f, cy - r * 0.1f), p)
-        p.color = Color.WHITE
-        canvas.drawCircle(cx - r * 0.155f, cy - r * 0.22f, r * 0.035f, p)
-        canvas.drawCircle(cx + r * 0.195f, cy - r * 0.22f, r * 0.035f, p)
-        // brows
-        p.color = Color.rgb(74, 48, 36); p.strokeWidth = r * 0.05f; p.style = Paint.Style.STROKE
-        p.strokeCap = Paint.Cap.ROUND
-        canvas.drawLine(cx - r * 0.26f, cy - r * 0.36f, cx - r * 0.09f, cy - r * 0.38f, p)
-        canvas.drawLine(cx + r * 0.09f, cy - r * 0.38f, cx + r * 0.26f, cy - r * 0.36f, p)
-        // nose + smile
-        p.color = Color.rgb(214, 150, 112); p.strokeWidth = r * 0.04f
-        canvas.drawLine(cx, cy - r * 0.12f, cx - r * 0.03f, cy + r * 0.0f, p)
-        p.color = Color.rgb(160, 90, 70); p.strokeWidth = r * 0.05f
-        canvas.drawArc(RectF(cx - r * 0.16f, cy - r * 0.06f, cx + r * 0.16f, cy + r * 0.18f), 15f, 150f, false, p)
-        p.style = Paint.Style.FILL
-        // cheeks
-        p.color = Color.argb(70, 245, 150, 130)
-        canvas.drawCircle(cx - r * 0.3f, cy - r * 0.02f, r * 0.1f, p)
-        canvas.drawCircle(cx + r * 0.3f, cy - r * 0.02f, r * 0.1f, p)
-
-        canvas.restore()
-
-        // green ring
-        p.color = Color.rgb(46, 204, 143); p.style = Paint.Style.STROKE
-        p.strokeWidth = w * 0.035f
-        canvas.drawCircle(cx, cy, r * 0.98f, p)
-        p.style = Paint.Style.FILL
-
+        // eyes: blink when idle, wide when listening
+        val blink = !listeningNow && (t % 3400) < 140
+        val eyeR = if (listeningNow) r * 0.17f else r * 0.145f
+        for (side in intArrayOf(-1, 1)) {
+            val ex = cx + side * r * 0.36f
+            val ey = cy - r * 0.22f
+            if (blink) {
+                p.color = Color.rgb(24, 60, 48); p.style = Paint.Style.STROKE
+                p.strokeWidth = r * 0.06f; p.strokeCap = Paint.Cap.ROUND
+                canvas.drawLine(ex - eyeR, ey, ex + eyeR, ey, p)
+                p.style = Paint.Style.FILL
+            } else {
+                p.color = Color.rgb(24, 60, 48)
+                canvas.drawCircle(ex, ey, eyeR, p)
+                p.color = Color.WHITE
+                canvas.drawCircle(ex + eyeR * 0.35f, ey - eyeR * 0.35f, eyeR * 0.38f, p)
+                canvas.drawCircle(ex - eyeR * 0.3f, ey + eyeR * 0.35f, eyeR * 0.18f, p)
+            }
+        }
+        // rosy cheeks
+        p.color = Color.argb(150, 255, 150, 160)
+        canvas.drawCircle(cx - r * 0.62f, cy + r * 0.08f, r * 0.16f, p)
+        canvas.drawCircle(cx + r * 0.62f, cy + r * 0.08f, r * 0.16f, p)
+        // mouth: open "o" while listening (scales with level), smile when idle
+        if (listeningNow) {
+            val mr = r * (0.13f + level * 0.12f)
+            p.color = Color.rgb(120, 50, 60)
+            canvas.drawOval(RectF(cx - mr, cy + r * 0.08f, cx + mr, cy + r * 0.08f + mr * 1.5f), p)
+            p.color = Color.rgb(255, 150, 160)
+            canvas.drawOval(RectF(cx - mr * 0.6f, cy + r * 0.08f + mr * 0.8f, cx + mr * 0.6f, cy + r * 0.08f + mr * 1.45f), p)
+        } else {
+            p.color = Color.rgb(24, 60, 48); p.style = Paint.Style.STROKE
+            p.strokeWidth = r * 0.06f; p.strokeCap = Paint.Cap.ROUND
+            canvas.drawArc(RectF(cx - r * 0.18f, cy - r * 0.02f, cx + r * 0.18f, cy + r * 0.3f), 20f, 140f, false, p)
+            p.style = Paint.Style.FILL
+        }
         // online dot
-        p.color = Color.rgb(24, 33, 29)
-        canvas.drawCircle(cx + r * 0.72f, cy + r * 0.72f, r * 0.2f, p)
+        p.color = Color.rgb(18, 24, 22)
+        canvas.drawCircle(cx + r * 0.82f, cy - r * 0.72f, r * 0.2f, p)
         p.color = if (Prefs.online) Color.rgb(46, 204, 143) else Color.rgb(255, 193, 87)
-        canvas.drawCircle(cx + r * 0.72f, cy + r * 0.72f, r * 0.14f, p)
+        canvas.drawCircle(cx + r * 0.82f, cy - r * 0.72f, r * 0.13f, p)
 
-        // "Muse" name pill overlapping bottom of circle
-        val pillW = w * 0.62f; val pillH = h * 0.17f
-        val pillTop = cy + r - pillH * 0.55f
-        p.color = Color.argb(235, 32, 38, 36)
-        canvas.drawRoundRect(RectF(cx - pillW / 2, pillTop, cx + pillW / 2, pillTop + pillH), pillH / 2, pillH / 2, p)
-        p.color = Color.WHITE
-        p.textAlign = Paint.Align.CENTER
-        p.textSize = pillH * 0.62f
-        p.typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-        val fm = p.fontMetrics
-        canvas.drawText("Muse", cx, pillTop + pillH / 2 - (fm.ascent + fm.descent) / 2, p)
+        // keep animating (idle bob/blink + listening waves)
+        postInvalidateDelayed(if (listeningNow) 50 else 120)
     }
 }

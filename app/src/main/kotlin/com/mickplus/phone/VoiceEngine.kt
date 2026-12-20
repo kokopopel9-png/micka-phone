@@ -105,6 +105,7 @@ object VoiceEngine {
     }
 
     private fun recordAndTranscribe(ctx: Context, onResult: ((String?, String?) -> Unit)? = null, runCommand: Boolean = true) {
+        AvatarView.listening = true
         thread(name = "mickplus-voice") {
             try {
                 val wav = recordWav(maxSeconds = 10)
@@ -124,6 +125,8 @@ object VoiceEngine {
             } catch (e: Exception) {
                 toast(ctx, "Voice error: ${e.message}")
                 main.post { onResult?.invoke(null, "Voice error: ${e.message}") }
+            } finally {
+                AvatarView.listening = false; AvatarView.level = 0f
             }
         }
     }
@@ -166,6 +169,7 @@ object VoiceEngine {
                     pcm.write(buf[i].toInt() and 0xff)
                     pcm.write((buf[i].toInt() shr 8) and 0xff)
                 }
+                AvatarView.level = (peak / 16000f).coerceIn(0f, 1f)
                 if (peak > 1200) { heardSpeech = true; silentChunks = 0 }
                 else if (heardSpeech && ++silentChunks >= 12) break // ~1.2s silence
             }

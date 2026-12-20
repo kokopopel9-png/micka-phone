@@ -82,7 +82,7 @@ class ControlService : AccessibilityService() {
         if (bubble != null) return
         val d = resources.displayMetrics.density
         val avatar = AvatarView(this)
-        val w = (78 * d).toInt(); val h = (96 * d).toInt()
+        val w = (56 * d).toInt(); val h = (56 * d).toInt()
         val params = overlayParams(w, h, 16, 320)
         var downX = 0f; var downY = 0f; var startX = 0; var startY = 0; var moved = false
         avatar.setOnTouchListener { v, e ->
@@ -148,7 +148,7 @@ class ControlService : AccessibilityService() {
         // Header: avatar + name/status
         val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         header.addView(AvatarView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(64), dp(78))
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52))
         })
         val titles = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

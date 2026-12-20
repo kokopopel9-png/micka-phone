@@ -191,7 +191,7 @@ class MickAssistantSession(ctx: android.content.Context) : VoiceInteractionSessi
             }
         })
         val header = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        header.addView(AvatarView(ctx).apply { layoutParams = LinearLayout.LayoutParams(dp(48), dp(58)) })
+        header.addView(AvatarView(ctx).apply { layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)) })
         val titles = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)

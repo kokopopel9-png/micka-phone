@@ -120,7 +120,7 @@ class MainActivity : Activity() {
         // Header — Muse personal assistant avatar + name
         val headerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         headerRow.addView(AvatarView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(84), dp(102))
+            layoutParams = LinearLayout.LayoutParams(dp(64), dp(64))
         })
         val headerTitles = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
