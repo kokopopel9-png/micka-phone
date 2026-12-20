@@ -79,8 +79,8 @@ class AndroidDriver(private val app: Context) : PhoneDriver {
 
     private fun service(): ControlService = ControlService.instance
         ?: throw IllegalStateException(
-            "Micka Phone's accessibility service is switched off, so the screen cannot be read or touched. " +
-                "On the phone: Settings > Accessibility > Micka Phone > turn on."
+            "Mick Plus's accessibility service is switched off, so the screen cannot be read or touched. " +
+                "On the phone: Settings > Accessibility > Mick Plus > turn on."
         )
 
     // ---------------------------------------------------------------- geometry
@@ -523,7 +523,7 @@ class AndroidDriver(private val app: Context) : PhoneDriver {
                 var waited = 0
                 while (!power.isInteractive && waited < 1200) { Thread.sleep(100); waited += 100 }
                 if (!power.isInteractive) throw IllegalStateException(
-                    "The screen did not turn on. On the phone: Settings > Apps > Special app access > Turn screen on > allow Micka Phone. Or keep the phone on charge with \"Stay awake\" enabled in Developer options."
+                    "The screen did not turn on. On the phone: Settings > Apps > Special app access > Turn screen on > allow Mick Plus. Or keep the phone on charge with \"Stay awake\" enabled in Developer options."
                 )
                 "Woke the screen."
             }
@@ -633,7 +633,7 @@ class AndroidDriver(private val app: Context) : PhoneDriver {
         var waited = 0
         while (waited < 9000 && foregroundPackages().none { it == match.second }) { Thread.sleep(150); waited += 150 }
         if (foregroundPackages().none { it == match.second }) {
-            return "Asked Android to open ${match.first} (${match.second}), but it has not come to the front. If the screen below is unchanged, this phone is blocking apps from opening other apps: on Xiaomi, Oppo, Vivo and similar, allow \"Display pop-up windows while running in the background\" for Micka Phone in its App info > Other permissions."
+            return "Asked Android to open ${match.first} (${match.second}), but it has not come to the front. If the screen below is unchanged, this phone is blocking apps from opening other apps: on Xiaomi, Oppo, Vivo and similar, allow \"Display pop-up windows while running in the background\" for Mick Plus in its App info > Other permissions."
         }
         return "Opened ${match.first} (${match.second})."
     }
@@ -662,7 +662,7 @@ class AndroidDriver(private val app: Context) : PhoneDriver {
 
     override fun notifications(): String {
         val listener = NotifListener.instance ?: throw IllegalStateException(
-            "Notification access is switched off. On the phone: Settings > Notifications > Notification access (or \"Device & app notifications\") > Micka Phone > allow. " +
+            "Notification access is switched off. On the phone: Settings > Notifications > Notification access (or \"Device & app notifications\") > Mick Plus > allow. " +
                 "Until then, press key notifications and read the shade."
         )
         val now = System.currentTimeMillis()
@@ -741,7 +741,7 @@ class AndroidDriver(private val app: Context) : PhoneDriver {
             append("Screenshots: ${Capture.describe()}\n")
             append("Notification reading: ${if (NotifListener.instance != null) "on" else "off"}\n")
             append("Shared storage access: ${if (storageAllowed()) "on" else "off"}\n")
-            append("Micka Phone ${Hub.VERSION}")
+            append("Mick Plus ${Hub.VERSION}")
         }
     }
 
@@ -774,7 +774,7 @@ class AndroidDriver(private val app: Context) : PhoneDriver {
 
     private fun resolve(path: String): File {
         if (!storageAllowed()) throw IllegalStateException(
-            "Micka Phone has no access to shared storage. On the phone, open Micka Phone and tap \"Allow file access\"."
+            "Mick Plus has no access to shared storage. On the phone, open Mick Plus and tap \"Allow file access\"."
         )
         val root = Environment.getExternalStorageDirectory()
         return if (path.startsWith("/")) File(path) else File(root, path)
@@ -844,7 +844,7 @@ class AndroidDriver(private val app: Context) : PhoneDriver {
             .setAutoCancel(true)
             .build()
         manager.notify((System.currentTimeMillis() % 100000).toInt() + 100, notification)
-        return if (manager.areNotificationsEnabled()) "Shown." else "Sent, but notifications are blocked for Micka Phone, so it will not appear."
+        return if (manager.areNotificationsEnabled()) "Shown." else "Sent, but notifications are blocked for Mick Plus, so it will not appear."
     }
 
     override fun speak(text: String): String {

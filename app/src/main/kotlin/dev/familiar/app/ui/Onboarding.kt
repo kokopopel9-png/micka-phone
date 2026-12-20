@@ -176,21 +176,21 @@ private fun wordsFor(ability: Ability, asksDirectly: Boolean, refused: Boolean):
         reason = "This is how Claude uses the phone: it reads what's on screen and taps for you. Android keeps this switch under Accessibility.",
         steps = listOf(
             "Tap the button below.",
-            "Find Micka Phone in the list and tap it. It may be under \"Installed apps\" or \"Downloaded apps\".",
+            "Find Mick Plus in the list and tap it. It may be under \"Installed apps\" or \"Downloaded apps\".",
             "Turn it on, then tap Allow.",
         ),
-        reassurance = "Android shows a serious-sounding warning here. It shows it for every app that can control the screen. Micka Phone only acts when your Muse asks it to.",
+        reassurance = "Android shows a serious-sounding warning here. It shows it for every app that can control the screen. Mick Plus only acts when your Muse asks it to.",
         button = "Open Accessibility",
         done = "It can see and touch the screen",
         notOnTitle = "Not on yet",
-        notOnBody = "Micka Phone's switch is still off. Open Accessibility again, tap Micka Phone, and turn the switch on.",
+        notOnBody = "Mick Plus's switch is still off. Open Accessibility again, tap Mick Plus, and turn the switch on.",
     )
 
     Ability.Pictures -> AbilityWords(
         tag = "Recommended",
         tone = Tone.Ember,
         title = "Let it take pictures of the screen",
-        reason = "On this version of Android, Micka Phone has to ask before it can take screenshots for Muse. Android asks again each time the phone restarts.",
+        reason = "On this version of Android, Mick Plus has to ask before it can take screenshots for Muse. Android asks again each time the phone restarts.",
         steps = listOf(
             "Tap the button below.",
             "On the message that appears, tap \"Start now\".",
@@ -212,10 +212,10 @@ private fun wordsFor(ability: Ability, asksDirectly: Boolean, refused: Boolean):
             "Tap \"Allow\" on the message that appears.",
         ),
         reassurance = null,
-        button = "Keep Micka Phone awake",
+        button = "Keep Mick Plus awake",
         done = "It will stay awake",
         notOnTitle = "Not allowed yet",
-        notOnBody = "Without this, Micka Phone may fall asleep and Claude won't be able to reach the phone until you open the app again.",
+        notOnBody = "Without this, Mick Plus may fall asleep and Claude won't be able to reach the phone until you open the app again.",
     )
 
     Ability.Notifications -> AbilityWords(
@@ -225,14 +225,14 @@ private fun wordsFor(ability: Ability, asksDirectly: Boolean, refused: Boolean):
         reason = "So Claude can pick up sign-in codes and see new messages without opening every app.",
         steps = listOf(
             "Tap the button below.",
-            "Find Micka Phone in the list and turn it on.",
+            "Find Mick Plus in the list and turn it on.",
             "Tap Allow.",
         ),
         reassurance = null,
         button = "Open notification access",
         done = "It can read notifications",
         notOnTitle = "Not on yet",
-        notOnBody = "Micka Phone's switch is still off. Open notification access again and turn it on.",
+        notOnBody = "Mick Plus's switch is still off. Open notification access again and turn it on.",
     )
 
     Ability.Files -> AbilityWords(
@@ -266,7 +266,7 @@ private fun wordsFor(ability: Ability, asksDirectly: Boolean, refused: Boolean):
             "Tap the button below.",
             // After a refusal for good the button opens Familiar's notification settings,
             // where there is a switch and no "Allow" to tap.
-            if (refused) "Turn on notifications for Micka Phone." else "Tap \"Allow\".",
+            if (refused) "Turn on notifications for Mick Plus." else "Tap \"Allow\".",
         ),
         reassurance = null,
         button = "Allow notes",
@@ -431,7 +431,7 @@ fun AbilityScreen(
                 // The helper sends him to the app page first. Once he has been there the
                 // buttons swap back, because the next thing to do is the switch itself.
                 helping && !appPageVisited -> {
-                    PrimaryButton(text = "Open Micka Phone's app page", onClick = openAppPage)
+                    PrimaryButton(text = "Open Mick Plus's app page", onClick = openAppPage)
                     Spacer(Modifier.height(Space.xs))
                     SecondaryButton(text = words.button, onClick = grant, modifier = Modifier.fillMaxWidth())
                 }
@@ -439,7 +439,7 @@ fun AbilityScreen(
                 helping -> {
                     PrimaryButton(text = words.button, onClick = grant)
                     Spacer(Modifier.height(Space.xs))
-                    SecondaryButton(text = "Open Micka Phone's app page", onClick = openAppPage, modifier = Modifier.fillMaxWidth())
+                    SecondaryButton(text = "Open Mick Plus's app page", onClick = openAppPage, modifier = Modifier.fillMaxWidth())
                 }
 
                 else -> {
@@ -516,11 +516,11 @@ fun AbilityScreen(
                     NoticeCard(
                         tone = Tone.Ember,
                         title = "One more thing on $maker phones",
-                        body = "These phones have their own battery saver. Open Micka Phone's app page, tap Battery, and choose \"Unrestricted\" or \"No restrictions\".",
+                        body = "These phones have their own battery saver. Open Mick Plus's app page, tap Battery, and choose \"Unrestricted\" or \"No restrictions\".",
                     ) {
                         Spacer(Modifier.height(Space.s))
                         SecondaryButton(
-                            text = "Open Micka Phone's app page",
+                            text = "Open Mick Plus's app page",
                             onClick = { if (!app.openAppPage()) app.say("Couldn't open that on this phone.") },
                             // The usual soft violet would fight with the amber card.
                             container = MaterialTheme.colorScheme.surface,
@@ -617,7 +617,7 @@ private fun RestrictedHelper(ability: Ability) {
                 color = ink,
             )
             Spacer(Modifier.height(Space.m))
-            NumberedStep(number = 1, text = "Tap \"Open Micka Phone's app page\" below.", color = ink)
+            NumberedStep(number = 1, text = "Tap \"Open Mick Plus's app page\" below.", color = ink)
             Spacer(Modifier.height(Space.s))
             NumberedStep(
                 number = 2,
@@ -628,13 +628,13 @@ private fun RestrictedHelper(ability: Ability) {
             NumberedStep(number = 3, text = "Come back here and open $page again.", color = ink)
             Spacer(Modifier.height(Space.m))
             Text(
-                text = "Can't see the three dots? Open $page, tap Micka Phone once, close the message, then try the app page again.",
+                text = "Can't see the three dots? Open $page, tap Mick Plus once, close the message, then try the app page again.",
                 style = MaterialTheme.typography.bodySmall,
                 color = ink,
             )
             Spacer(Modifier.height(Space.xs))
             Text(
-                text = "Wasn't blocked? Then the switch is just still off. Open $page and turn Micka Phone on.",
+                text = "Wasn't blocked? Then the switch is just still off. Open $page and turn Mick Plus on.",
                 style = MaterialTheme.typography.bodySmall,
                 color = ink,
             )

@@ -82,12 +82,12 @@ private class HomeStatus(val headline: String, val line: String, val fix: HomeFi
  */
 private fun homeStatus(app: AppState, lastHere: String?): HomeStatus = when {
     app.paused -> HomeStatus("Paused", "Claude can't use this phone until you resume.", HomeFix.None)
-    !app.touchOn -> HomeStatus("Asleep", "Micka Phone can no longer see and touch the screen.", HomeFix.Touch)
+    !app.touchOn -> HomeStatus("Asleep", "Mick Plus can no longer see and touch the screen.", HomeFix.Touch)
     app.link == LinkStatus.NotSetUp ->
         HomeStatus("Not set up yet", "One step left: give Claude this phone's link.", HomeFix.Connect)
     app.link == LinkStatus.Offline -> HomeStatus(
         "Offline",
-        "This phone isn't on the internet. Micka Phone will wake up by itself when it's back.",
+        "This phone isn't on the internet. Mick Plus will wake up by itself when it's back.",
         HomeFix.None,
     )
     app.link != LinkStatus.Connected -> HomeStatus(
@@ -182,7 +182,7 @@ fun HomeScreen(app: AppState, go: (Page) -> Unit) {
         // 1. Header.
         Row(modifier = Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Micka Phone",
+                text = "Mick Plus",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -300,7 +300,7 @@ fun HomeScreen(app: AppState, go: (Page) -> Unit) {
         HomeBanner(visible = Ability.Awake in app.lapsed) {
             NoticeCard(
                 tone = Tone.Ember,
-                title = "Micka Phone might fall asleep",
+                title = "Mick Plus might fall asleep",
                 body = "Android can put it to sleep to save battery.",
             ) {
                 HomeBannerAction("Keep it awake") { go(Page.AbilityPage(Ability.Awake)) }
@@ -410,7 +410,7 @@ fun HomeScreen(app: AppState, go: (Page) -> Unit) {
         // 9. Version.
         Spacer(Modifier.height(Space.l))
         Caption(
-            text = "Micka Phone ${dev.familiar.app.BuildConfig.VERSION_NAME}",
+            text = "Mick Plus ${dev.familiar.app.BuildConfig.VERSION_NAME}",
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
         )
         Spacer(Modifier.height(Space.xl))

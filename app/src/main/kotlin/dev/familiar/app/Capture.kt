@@ -48,7 +48,7 @@ object Capture {
     fun describe(): String = when {
         Build.VERSION.SDK_INT >= 30 -> "on (built in)"
         projection != null -> "on (screen capture granted)"
-        else -> "off: open Micka Phone and tap \"Allow screenshots\""
+        else -> "off: open Mick Plus and tap \"Allow screenshots\""
     }
 
     fun bitmap(service: AccessibilityService): Bitmap = synchronized(lock) {
@@ -151,7 +151,7 @@ object Capture {
 
     private fun projected(): Bitmap {
         val images = reader ?: throw IllegalStateException(
-            "screenshots on Android ${Build.VERSION.RELEASE} need consent: open Micka Phone on the phone and tap \"Allow screenshots\""
+            "screenshots on Android ${Build.VERSION.RELEASE} need consent: open Mick Plus on the phone and tap \"Allow screenshots\""
         )
         // A still screen sends no new frames, so only wait long when there has never been one.
         val deadline = SystemClock.uptimeMillis() + if (lastFrame == null) 1500 else 150
@@ -187,7 +187,7 @@ class ProjectionService : Service() {
         manager.createNotificationChannel(NotificationChannel("capture", "Screen capture", NotificationManager.IMPORTANCE_LOW))
         val notification = Notification.Builder(this, "capture")
             .setSmallIcon(android.R.drawable.ic_menu_camera)
-            .setContentTitle("Micka Phone can see the screen")
+            .setContentTitle("Mick Plus can see the screen")
             .build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(7, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
         else startForeground(7, notification)

@@ -22,7 +22,7 @@ import kotlin.concurrent.thread
 /**
  * Floating mic button shown by the accessibility service over other apps, so
  * Micka can speak a Burmese command from inside any app without opening
- * Micka Phone or Muse. Tap = record, tap again = stop + transcribe via
+ * Mick Plus or Muse. Tap = record, tap again = stop + transcribe via
  * Whisper middleman; result is copied to clipboard and, for "open <app>"
  * commands, executed locally. Long-press hides it until the service restarts.
  */
@@ -91,7 +91,7 @@ class VoiceOverlay(private val service: AccessibilityService) {
 
     private fun startRecording(view: TextView) {
         if (VoiceStt.apiKey(service).isBlank()) {
-            toast("အရင် Micka Phone > အသံနဲ့ ခိုင်းရန် မှာ Groq API key ထည့်ပါ"); return
+            toast("အရင် Mick Plus > အသံနဲ့ ခိုင်းရန် မှာ Groq API key ထည့်ပါ"); return
         }
         val file = File(service.cacheDir, "voice-overlay.m4a")
         val rec = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(service) else @Suppress("DEPRECATION") MediaRecorder()

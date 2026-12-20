@@ -1,4 +1,4 @@
-# Micka Phone
+# Mick Plus
 
 Micka's own phone-control app: lets Muse see and control Micka's Android phone
 (screen, tap, type, apps) through an MCP server, via Micka's own relay at
@@ -10,6 +10,6 @@ are included in this repo or the APK — the app generates its own key on the ph
 
 ## Install
 1. Download `micka-phone.apk` from Releases and install it (allow install from this source).
-2. Open Micka Phone, enable Accessibility (Android 13+: App info > ⋮ > Allow restricted settings first).
+2. Open Mick Plus, enable Accessibility (Android 13+: App info > ⋮ > Allow restricted settings first).
 3. It connects to Micka's relay automatically — status should say "online and ready".
 4. Give Muse the access key from the app via secure entry (never in chat).

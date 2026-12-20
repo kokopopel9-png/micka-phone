@@ -48,7 +48,7 @@ object Hub {
     /** How long after sending the owner to Accessibility the app still brings him back. */
     private const val TOUCH_WAIT_MS = 10 * 60_000L
 
-    private const val PAUSED_MESSAGE = "The phone's owner has paused Micka Phone, so nothing can be done on the phone right now. Tell them, and try again once they resume it in the Micka Phone app."
+    private const val PAUSED_MESSAGE = "The phone's owner has paused Mick Plus, so nothing can be done on the phone right now. Tell them, and try again once they resume it in the Mick Plus app."
 
     private fun prefs(context: Context) = context.getSharedPreferences("familiar", Context.MODE_PRIVATE)
 

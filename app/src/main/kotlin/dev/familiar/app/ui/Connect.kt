@@ -260,7 +260,7 @@ private fun ListeningStrip(state: Listening, onResume: () -> Unit) {
         }
         val title = when (shown) {
             Listening.Hello -> "Claude just said hello."
-            Listening.Paused -> "Micka Phone is paused"
+            Listening.Paused -> "Mick Plus is paused"
             Listening.NotOnline -> "Not online yet"
             Listening.BeenHere -> "Claude has been here before"
             Listening.Waiting -> "Listening for Muse"
@@ -365,7 +365,7 @@ private fun BridgeCard(app: AppState) {
                     )
                     Spacer(Modifier.height(Space.xs))
                     Text(
-                        text = "Micka Phone needs the web address of your bridge, the small go-between that passes Muse's requests to this phone. Whoever set this up for you will have it.",
+                        text = "Mick Plus needs the web address of your bridge, the small go-between that passes Muse's requests to this phone. Whoever set this up for you will have it.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

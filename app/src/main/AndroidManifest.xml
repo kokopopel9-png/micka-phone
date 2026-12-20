@@ -28,7 +28,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
-        android:label="Micka Phone"
+        android:label="Mick Plus"
         android:requestLegacyExternalStorage="true"
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.Familiar">
@@ -47,7 +47,7 @@
         <service
             android:name=".ControlService"
             android:exported="false"
-            android:label="Micka Phone"
+            android:label="Mick Plus"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
@@ -60,7 +60,7 @@
         <service
             android:name=".NotifListener"
             android:exported="false"
-            android:label="Micka Phone"
+            android:label="Mick Plus"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

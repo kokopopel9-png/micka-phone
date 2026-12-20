@@ -133,7 +133,7 @@ fun AbilitiesScreen(app: AppState, onBack: () -> Unit, go: (Page) -> Unit) {
             Spacer(Modifier.height(Space.xxs))
             Text(
                 text = "Unlock the phone if it has a PIN. See inside apps that block screenshots, like banking apps. " +
-                    "Do anything while Micka Phone is paused.",
+                    "Do anything while Mick Plus is paused.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -535,7 +535,7 @@ fun ActivityScreen(app: AppState, onBack: () -> Unit, go: (Page) -> Unit) {
                 }
                 item(key = "footer") {
                     Text(
-                        text = "Micka Phone keeps the last 200 actions on this phone. What Claude typed is never recorded.",
+                        text = "Mick Plus keeps the last 200 actions on this phone. What Claude typed is never recorded.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth().padding(top = Space.l),
