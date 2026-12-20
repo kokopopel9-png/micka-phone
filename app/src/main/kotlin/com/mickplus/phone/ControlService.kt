@@ -80,21 +80,12 @@ class ControlService : AccessibilityService() {
 
     fun showBubble() {
         if (bubble != null) return
-        val btn = Button(this).apply {
-            text = "🎤"
-            textSize = 22f
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.argb(235, 16, 60, 44))
-                setStroke((2 * resources.displayMetrics.density).toInt(), Color.rgb(46, 204, 143))
-            }
-            setTextColor(Color.WHITE)
-            elevation = 12f
-        }
-        val size = (56 * resources.displayMetrics.density).toInt()
-        val params = overlayParams(size, size, 24, 300)
+        val d = resources.displayMetrics.density
+        val avatar = AvatarView(this)
+        val w = (78 * d).toInt(); val h = (96 * d).toInt()
+        val params = overlayParams(w, h, 16, 320)
         var downX = 0f; var downY = 0f; var startX = 0; var startY = 0; var moved = false
-        btn.setOnTouchListener { v, e ->
+        avatar.setOnTouchListener { v, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> { downX = e.rawX; downY = e.rawY; startX = params.x; startY = params.y; moved = false; true }
                 MotionEvent.ACTION_MOVE -> {
@@ -108,13 +99,34 @@ class ControlService : AccessibilityService() {
                 else -> false
             }
         }
-        try { wm().addView(btn, params); bubble = btn } catch (_: Exception) {}
+        try { wm().addView(avatar, params); bubble = avatar } catch (_: Exception) {}
+        // keep online dot fresh
+        main.postDelayed(object : Runnable {
+            override fun run() { avatar.invalidate(); if (bubble != null) main.postDelayed(this, 5000) }
+        }, 5000)
     }
 
     private fun hideBubble() {
         bubble?.let { try { wm().removeView(it) } catch (_: Exception) {} }
         panel?.let { try { wm().removeView(it) } catch (_: Exception) {} }
         bubble = null; panel = null
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun panelBtn(label: String, primary: Boolean, action: () -> Unit) = Button(this).apply {
+        text = label; textSize = 15f
+        setTextColor(if (primary) Color.WHITE else Color.rgb(220, 235, 227))
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(14).toFloat()
+            setColor(if (primary) Color.rgb(16, 60, 44) else Color.rgb(32, 44, 38))
+            setStroke(dp(1), if (primary) Color.rgb(46, 204, 143) else Color.rgb(52, 72, 62))
+        }
+        setPadding(dp(10), dp(10), dp(10), dp(10))
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            .apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
+        setOnClickListener { action() }
     }
 
     private fun togglePanel() {
@@ -126,55 +138,63 @@ class ControlService : AccessibilityService() {
             orientation = LinearLayout.VERTICAL
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = 24 * resources.displayMetrics.density
-                setColor(Color.argb(245, 24, 33, 29))
-                setStroke((1 * resources.displayMetrics.density).toInt(), Color.rgb(42, 58, 50))
+                cornerRadius = dp(24).toFloat()
+                setColor(Color.argb(248, 20, 28, 25))
+                setStroke(dp(1), Color.rgb(52, 72, 62))
             }
-            setPadding(48, 40, 48, 40)
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+            elevation = 16f
         }
-        layout.addView(TextView(this).apply {
-            text = "Mick Plus"
-            setTextColor(Color.WHITE); textSize = 18f
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        // Header: avatar + name/status
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        header.addView(AvatarView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(64), dp(78))
         })
-        layout.addView(TextView(this).apply {
-            text = if (Prefs.online) "🟢 Muse ချိတ်ထားတယ် — \"Muse\" လို့ ခေါ်ပြီး ပြောပါ"
-                   else "🟡 ချိတ်နေတယ်…"
-            setTextColor(Color.rgb(176, 196, 186)); textSize = 14f
-            setPadding(0, 8, 0, 16)
-        })
-        fun panelBtn(label: String, action: () -> Unit) = Button(this).apply {
-            text = label; textSize = 15f; setTextColor(Color.WHITE)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 14 * resources.displayMetrics.density
-                setColor(Color.rgb(16, 60, 44))
-                setStroke((1 * resources.displayMetrics.density).toInt(), Color.rgb(46, 204, 143))
-            }
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = 16 }
-            setOnClickListener { togglePanel(); action() }
+        val titles = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(6), 0, 0)
         }
-        layout.addView(panelBtn("🎤 အသံနဲ့ ခိုင်းရန်") { VoiceEngine.listenOnce(this@ControlService) })
-        layout.addView(panelBtn("🏠 Home သွားရန်") {
-            performGlobalAction(GLOBAL_ACTION_HOME)
+        titles.addView(TextView(this).apply {
+            text = "Muse"; textSize = 20f; setTextColor(Color.WHITE)
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
         })
-        layout.addView(panelBtn("📘 Facebook ဖွင့်ရန်") {
-            try { ToolEngine.openApp(this@ControlService, "facebook") } catch (_: Exception) {}
+        titles.addView(TextView(this).apply {
+            text = if (Prefs.online) "🟢 Online — အမြဲရှိနေတယ်" else "🟡 ချိတ်နေတယ်…"
+            textSize = 13f; setTextColor(Color.rgb(176, 196, 186))
         })
-        layout.addView(panelBtn("▶️ YouTube ဖွင့်ရန်") {
-            try { ToolEngine.openApp(this@ControlService, "youtube") } catch (_: Exception) {}
+        titles.addView(TextView(this).apply {
+            text = "\"Muse\" လို့ ခေါ်ပြီး မြန်မာလို ပြောပါ"
+            textSize = 13f; setTextColor(Color.rgb(46, 204, 143))
         })
-        layout.addView(panelBtn("💬 Messages ဖွင့်ရန်") {
-            try { ToolEngine.openApp(this@ControlService, "messages") } catch (_: Exception) {}
+        header.addView(titles)
+        layout.addView(header)
+
+        val last = Prefs.lastVoiceCommand(this)
+        if (last.isNotEmpty()) layout.addView(TextView(this).apply {
+            text = "နောက်ဆုံးအမိန့်: $last"; textSize = 13f
+            setTextColor(Color.rgb(176, 196, 186)); setPadding(dp(4), dp(10), dp(4), dp(2))
         })
-        layout.addView(panelBtn("⚙️ Mick Plus ဖွင့်ရန်") {
-            startActivity(Intent(this@ControlService, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
+        fun row(vararg btns: Button) {
+            val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            btns.forEach { r.addView(it) }
+            layout.addView(r)
+        }
+        row(panelBtn("🎤 အသံနဲ့ ခိုင်းရန်", true) { togglePanel(); VoiceEngine.listenOnce(this) })
+        row(
+            panelBtn("🏠 Home", false) { togglePanel(); global(GLOBAL_ACTION_HOME) },
+            panelBtn("Facebook", false) { togglePanel(); Thread { ToolEngine.openApp(this, "Facebook") }.start() }
+        )
+        row(
+            panelBtn("YouTube", false) { togglePanel(); Thread { ToolEngine.openApp(this, "YouTube") }.start() },
+            panelBtn("Messages", false) { togglePanel(); Thread { ToolEngine.openApp(this, "Messages") }.start() }
+        )
+        row(panelBtn("Mick Plus ဖွင့်ရန်", false) {
+            togglePanel()
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         })
-        val w = (280 * resources.displayMetrics.density).toInt()
-        try { wm().addView(layout, overlayParams(w, WindowManager.LayoutParams.WRAP_CONTENT, 24, 380)); panel = layout }
+        val w = dp(300)
+        try { wm().addView(layout, overlayParams(w, WindowManager.LayoutParams.WRAP_CONTENT, 16, 440)); panel = layout }
         catch (_: Exception) {}
     }
 

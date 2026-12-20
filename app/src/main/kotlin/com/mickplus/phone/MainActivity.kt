@@ -132,7 +132,7 @@ class MainActivity : Activity() {
         accCard.addView(title("၁။ Accessibility ဖွင့်ပါ"))
         accessibilityView = body("")
         accCard.addView(accessibilityView)
-        accCard.addView(body("အဆင့် ၁ — အောက်က ခလုတ်နှိပ်ပါ\nအဆင့် ၂ — Installed apps ထဲက Mick Plus ကိုရွေးပါ\nအဆင့် ၃ — Use Mick Plus ကို ဖွင့်ပြီး Allow လုပ်ပါ\n\nဖွင့်ပြီးရင် 🎤 bubble က app တိုင်းပေါ်မှာ အမြဲပေါ်နေမယ်။"))
+        accCard.addView(body("အဆင့် ၁ — အောက်က ခလုတ်နှိပ်ပါ\nအဆင့် ၂ — Installed apps ထဲက Mick Plus ကိုရွေးပါ\nအဆင့် ၃ — Use Mick Plus ကို ဖွင့်ပြီး Allow လုပ်ပါ\n\nဖွင့်ပြီးရင် Muse avatar က app တိုင်းပေါ်မှာ အမြဲပေါ်နေမယ်။"))
         accCard.addView(primaryBtn("Accessibility Settings ဖွင့်ရန်") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
@@ -223,7 +223,7 @@ class MainActivity : Activity() {
 
     private fun refresh() {
         val accOn = ControlService.isEnabled(this)
-        accessibilityView.text = if (accOn) "✅ ဖွင့်ပြီးသား — 🎤 bubble ပေါ်နေရမယ်"
+        accessibilityView.text = if (accOn) "✅ ဖွင့်ပြီးသား — Muse avatar ပေါ်နေရမယ်"
             else "⚠️ မဖွင့်ရသေးဘူး — အောက်က အဆင့်တွေ လုပ်ပေးပါ"
         accessibilityView.setTextColor(if (accOn) accent else warn)
         statusView.text = if (Prefs.online) "🟢 Online — Muse ချိတ်လို့ရပြီ"
