@@ -150,14 +150,7 @@ class MickAssistantSession(ctx: android.content.Context) : VoiceInteractionSessi
     override fun onCreateContentView(): View {
         val ctx = context
         RelayService.start(ctx)
-        // Compact bottom sheet like Muse / Google Assistant: background app stays visible.
-        try {
-            window?.apply {
-                setGravity(Gravity.BOTTOM)
-                setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                setDimAmount(0.25f)
-            }
-        } catch (_: Exception) {}
+        // Compact bottom sheet: transparent root, sheet pinned to bottom.
 
         fun body(text: String, size: Float = 14f, color: Int = textSoft) = TextView(ctx).apply {
             this.text = text; textSize = size; setTextColor(color)
@@ -166,7 +159,7 @@ class MickAssistantSession(ctx: android.content.Context) : VoiceInteractionSessi
         fun chip(label: String, action: () -> Unit) = Button(ctx).apply {
             text = label; textSize = 13f; setTextColor(textSoft)
             background = rounded(Color.TRANSPARENT, 20, cardStroke)
-            setPadding(dp(10), dp(6), dp(10), dp(6)); minHeight = dp(36); minimumHeight = dp(36)
+            setPadding(dp(10), dp(6), dp(10), dp(6))
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 .apply { marginEnd = dp(6) }
             setOnClickListener { action() }
