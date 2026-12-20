@@ -86,6 +86,10 @@ sealed class Page {
         override val key = "activity"
     }
 
+    data object Voice : Page() {
+        override val key = "voice"
+    }
+
     companion object {
         /** The page a saved [key] stands for, or null if it is not one (or its ability does not exist on this phone). */
         fun fromKey(key: String): Page? {
@@ -103,6 +107,7 @@ sealed class Page {
                 "abilities" -> Abilities
                 "connection" -> Connection(toKey = parts.getOrNull(1) == "key")
                 "activity" -> Activity
+                "voice" -> Voice
                 else -> null
             }
         }
@@ -386,6 +391,8 @@ private fun PageContent(app: AppState, nav: Navigator, page: Page) {
         is Page.Connection -> ConnectionScreen(app = app, toKey = page.toKey, onBack = back, go = go)
 
         Page.Activity -> ActivityScreen(app = app, onBack = back, go = go)
+
+        Page.Voice -> VoiceScreen(app = app, onBack = back)
     }
 }
 

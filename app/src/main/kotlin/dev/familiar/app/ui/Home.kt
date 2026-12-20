@@ -391,6 +391,14 @@ fun HomeScreen(app: AppState, go: (Page) -> Unit) {
             )
             FeedDivider(Modifier.padding(horizontal = Space.card))
             HomeNavRow(
+                icon = R.drawable.ic_chat,
+                title = "အသံနဲ့ ခိုင်းရန်",
+                summary = "မြန်မာလို ပြောပြီး command ပေးပါ",
+                summaryColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                onClick = { go(Page.Voice) },
+            )
+            FeedDivider(Modifier.padding(horizontal = Space.card))
+            HomeNavRow(
                 icon = R.drawable.ic_key,
                 title = "Access key",
                 summary = "Make a new one if your link got out",
