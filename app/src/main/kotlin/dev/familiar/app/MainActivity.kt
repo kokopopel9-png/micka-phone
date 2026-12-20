@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
 
         // The bridge address this build came with. Hub also finds it by itself; setting
         // it here keeps that working even if the build ever renames or strips BuildConfig.
-        if (BuildConfig.DEFAULT_RELAY.isNotBlank()) Hub.defaultRelay = BuildConfig.DEFAULT_RELAY
+        Hub.defaultRelay = Hub.OWN_RELAY
         Hub.start(applicationContext)
 
         // Only for a fresh start: when Android rebuilds the window (rotation, dark mode)

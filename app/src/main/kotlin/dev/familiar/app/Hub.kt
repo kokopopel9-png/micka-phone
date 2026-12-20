@@ -13,6 +13,9 @@ object Hub {
     const val VERSION = "0.1.0"
     const val PORT = 8765
 
+    /** Micka's own relay. The only relay this build ever uses or displays. */
+    const val OWN_RELAY = "https://familiar-relay-indol.vercel.app"
+
     private var server: HttpServer? = null
     private var relay: RelayClient? = null
     private var mcp: McpServer? = null
@@ -28,11 +31,7 @@ object Hub {
      * app before any screen has had the chance to set it. MainActivity may also set it.
      */
     @Volatile
-    var defaultRelay: String = try {
-        Class.forName("dev.familiar.app.BuildConfig").getField("DEFAULT_RELAY").get(null) as? String ?: ""
-    } catch (_: Throwable) {
-        ""
-    }
+    var defaultRelay: String = OWN_RELAY
 
     /** When any request carrying this phone's key last arrived; 0 if never. Survives restarts. */
     @Volatile
@@ -87,11 +86,23 @@ object Hub {
         return "$relay/mcp/${key.take(4)}…${key.takeLast(4)}"
     }
 
-    /** The address the owner typed in, or "" when the built-in one is in use. */
-    fun customRelayUrl(context: Context): String = prefs(context).getString("relay", "").orEmpty()
+    /**
+     * Migration: older installs could store a typed relay address (including the
+     * upstream author's relay) which then overrode the built-in one and showed in
+     * the agent link. Mick Plus only ever uses Micka's own relay, so any stored
+     * address is cleared on sight and never reported as a custom relay.
+     */
+    fun customRelayUrl(context: Context): String {
+        val prefs = prefs(context)
+        if (prefs.contains("relay")) prefs.edit().remove("relay").apply()
+        return ""
+    }
 
-    /** The bridge address in use: the saved one, else the built-in one, else "". */
-    fun relayUrl(context: Context): String = customRelayUrl(context).ifEmpty { normalizeRelayUrl(defaultRelay) }
+    /** The bridge address in use: always Micka's own relay. */
+    fun relayUrl(context: Context): String {
+        customRelayUrl(context)
+        return OWN_RELAY
+    }
 
     /** Tidies what a person might paste: no scheme, a trailing slash, or the whole connector URL. */
     fun normalizeRelayUrl(raw: String): String {
@@ -104,9 +115,9 @@ object Hub {
         return url.trimEnd('/')
     }
 
-    /** Saves a typed address. An empty one goes back to the built-in address. */
+    /** Relay is fixed to Micka's own; typed addresses are ignored and cleared. */
     fun setRelayUrl(context: Context, url: String) {
-        prefs(context).edit().putString("relay", normalizeRelayUrl(url)).apply()
+        prefs(context).edit().remove("relay").apply()
         restart(context)
     }
 

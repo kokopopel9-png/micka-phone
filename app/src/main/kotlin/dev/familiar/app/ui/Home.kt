@@ -188,6 +188,45 @@ fun HomeScreen(app: AppState, go: (Page) -> Unit) {
             )
         }
 
+        // 1b. Accessibility setup — always visible at the top, never buried.
+        // Status is re-checked every second by the app shell (app.touchOn),
+        // so returning from Settings updates this card by itself.
+        FamiliarCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconCircle(icon = R.drawable.ic_touch)
+                Spacer(Modifier.width(Space.m))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Accessibility ဖွင့်ရန်",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = if (app.touchOn) "✅ ဖွင့်ပြီးသား — Mick Plus က screen ကို မြင်ပြီး ထိလို့ရပြီ"
+                        else "❌ မဖွင့်ရသေးဘူး — ဒါဖွင့်မှ Muse က ဖုန်းကို သုံးလို့ရမယ်",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (app.touchOn) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+            if (!app.touchOn) {
+                Spacer(Modifier.height(Space.m))
+                Text(
+                    text = "၁။ အောက်ခလုတ်နှိပ်ပါ  ၂။ Mick Plus ကို ရွေးပါ  ၃။ switch ဖွင့်ပြီး Allow နှိပ်ပါ",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(Space.s))
+                PrimaryButton(
+                    text = "Accessibility Settings ဖွင့်ရန်",
+                    icon = R.drawable.ic_touch,
+                    onClick = { app.openSettings(Ability.Touch) },
+                )
+            }
+        }
+        Spacer(Modifier.height(Space.m))
+
         // 2. The familiar itself.
         Spacer(Modifier.height(Space.xs))
         FamiliarFigure(
