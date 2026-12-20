@@ -60,7 +60,7 @@ class AvatarView(ctx: Context) : View(ctx) {
             val ey = cy - r * 0.78f - earLift
             val ear = Path().apply {
                 moveTo(ex - r * 0.28f, ey + r * 0.35f)
-                quadraticBezierTo(ex, ey - r * 0.55f, ex + r * 0.28f, ey + r * 0.35f)
+                quadTo(ex, ey - r * 0.55f, ex + r * 0.28f, ey + r * 0.35f)
                 close()
             }
             canvas.drawPath(ear, p)
@@ -83,8 +83,8 @@ class AvatarView(ctx: Context) : View(ctx) {
         p.color = Color.rgb(46, 204, 143)
         val leaf = Path().apply {
             moveTo(cx, cy - r * 0.9f)
-            quadraticBezierTo(cx + r * 0.42f, cy - r * 1.28f, cx + r * 0.5f, cy - r * 0.92f)
-            quadraticBezierTo(cx + r * 0.22f, cy - r * 0.78f, cx, cy - r * 0.9f)
+            quadTo(cx + r * 0.42f, cy - r * 1.28f, cx + r * 0.5f, cy - r * 0.92f)
+            quadTo(cx + r * 0.22f, cy - r * 0.78f, cx, cy - r * 0.9f)
             close()
         }
         canvas.drawPath(leaf, p)
