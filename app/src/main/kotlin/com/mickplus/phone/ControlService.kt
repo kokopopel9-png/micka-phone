@@ -133,20 +133,45 @@ class ControlService : AccessibilityService() {
             setPadding(48, 40, 48, 40)
         }
         layout.addView(TextView(this).apply {
-            text = "Mick Plus — \"Muse\" လို့ ခေါ်ပြီး ပြောပါ"
-            setTextColor(Color.WHITE); textSize = 16f
+            text = "Mick Plus"
+            setTextColor(Color.WHITE); textSize = 18f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
         })
-        layout.addView(Button(this).apply {
-            text = "🎤 အသံနဲ့ ခိုင်းရန်"
-            setOnClickListener { togglePanel(); VoiceEngine.listenOnce(this@ControlService) }
+        layout.addView(TextView(this).apply {
+            text = if (Prefs.online) "🟢 Muse ချိတ်ထားတယ် — \"Muse\" လို့ ခေါ်ပြီး ပြောပါ"
+                   else "🟡 ချိတ်နေတယ်…"
+            setTextColor(Color.rgb(176, 196, 186)); textSize = 14f
+            setPadding(0, 8, 0, 16)
         })
-        layout.addView(Button(this).apply {
-            text = "Mick Plus ဖွင့်ရန်"
-            setOnClickListener {
-                togglePanel()
-                startActivity(Intent(this@ControlService, MainActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        fun panelBtn(label: String, action: () -> Unit) = Button(this).apply {
+            text = label; textSize = 15f; setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 14 * resources.displayMetrics.density
+                setColor(Color.rgb(16, 60, 44))
+                setStroke((1 * resources.displayMetrics.density).toInt(), Color.rgb(46, 204, 143))
             }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = 16 }
+            setOnClickListener { togglePanel(); action() }
+        }
+        layout.addView(panelBtn("🎤 အသံနဲ့ ခိုင်းရန်") { VoiceEngine.listenOnce(this@ControlService) })
+        layout.addView(panelBtn("🏠 Home သွားရန်") {
+            performGlobalAction(GLOBAL_ACTION_HOME)
+        })
+        layout.addView(panelBtn("📘 Facebook ဖွင့်ရန်") {
+            try { ToolEngine.openApp(this@ControlService, "facebook") } catch (_: Exception) {}
+        })
+        layout.addView(panelBtn("▶️ YouTube ဖွင့်ရန်") {
+            try { ToolEngine.openApp(this@ControlService, "youtube") } catch (_: Exception) {}
+        })
+        layout.addView(panelBtn("💬 Messages ဖွင့်ရန်") {
+            try { ToolEngine.openApp(this@ControlService, "messages") } catch (_: Exception) {}
+        })
+        layout.addView(panelBtn("⚙️ Mick Plus ဖွင့်ရန်") {
+            startActivity(Intent(this@ControlService, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         })
         val w = (280 * resources.displayMetrics.density).toInt()
         try { wm().addView(layout, overlayParams(w, WindowManager.LayoutParams.WRAP_CONTENT, 24, 380)); panel = layout }
