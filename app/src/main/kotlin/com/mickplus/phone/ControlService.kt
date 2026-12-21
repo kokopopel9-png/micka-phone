@@ -28,7 +28,8 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
-data class Element(val index: Int, val label: String, val role: String, val bounds: Rect)
+data class Element(val index: Int, val label: String, val role: String, val bounds: Rect,
+                   val node: AccessibilityNodeInfo? = null)
 
 /**
  * Accessibility service: screen reading, gestures, screenshot, and the floating
@@ -232,7 +233,7 @@ class ControlService : AccessibilityService() {
                     node.isScrollable -> "scrollable"
                     else -> "text"
                 }
-                out.add(Element(out.size, label.take(120), role, Rect(rect)))
+                out.add(Element(out.size, label.take(120), role, Rect(rect), node))
             }
             for (i in 0 until node.childCount) walk(node.getChild(i), depth + 1)
         }

@@ -101,7 +101,16 @@ object ToolEngine {
                     else -> throw IllegalArgumentException("Give element or coordinate")
                 }
                 val dur = if (args.optBoolean("long")) 600L else 40L
-                val n = args.optInt("count", 1).coerceIn(1, 2); repeat(n) { i -> s.gesture(x, y, x, y, dur); if (i < n - 1) Thread.sleep(50) }
+                val n = args.optInt("count", 1).coerceIn(1, 2)
+                val node = if (args.has("element")) s.elements.getOrNull(args.optInt("element"))?.node else null
+                val act = if (args.optBoolean("long")) AccessibilityNodeInfo.ACTION_LONG_CLICK
+                          else AccessibilityNodeInfo.ACTION_CLICK
+                var viaNode = false
+                if (node != null && (node.isClickable || node.isLongClickable)) {
+                    viaNode = node.performAction(act)
+                    if (viaNode && n > 1) { Thread.sleep(50); node.performAction(act) }
+                }
+                if (!viaNode) repeat(n) { i -> s.gesture(x, y, x, y, dur); if (i < n - 1) Thread.sleep(50) }
                 "Tapped ($x,$y)"
             }
         },
@@ -137,6 +146,17 @@ object ToolEngine {
                 if (args.has("element")) s.elements.getOrNull(args.optInt("element"))?.let {
                     cx = it.bounds.centerX(); cy = it.bounds.centerY()
                 }
+                val dir0 = args.optString("scroll_direction")
+                val snode = if (args.has("element")) s.elements.getOrNull(args.optInt("element"))?.node
+                            else s.elements.firstOrNull { it.role == "scrollable" }?.node
+                if (snode != null && snode.isScrollable && !args.has("coordinate")) {
+                    val act = when (dir0) {
+                        "down", "right" -> AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                        "up", "left" -> AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                        else -> -1
+                    }
+                    if (act != -1 && snode.performAction(act)) return@acted "Scrolled $dir0"
+                }
                 val amt = args.optInt("scroll_amount", 5).coerceIn(1, 10)
                 val distY = dh * amt / 14; val distX = dw * amt / 14
                 when (args.optString("scroll_direction")) {
@@ -162,8 +182,12 @@ object ToolEngine {
                 if (args.has("element")) {
                     val e = s.elements.getOrNull(args.optInt("element"))
                         ?: throw IllegalArgumentException("No such element")
-                    s.gesture(e.bounds.centerX(), e.bounds.centerY(), e.bounds.centerX(), e.bounds.centerY(), 50)
-                    Thread.sleep(120)
+                    val focused = e.node?.performAction(AccessibilityNodeInfo.ACTION_FOCUS) == true ||
+                                  e.node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+                    if (!focused) {
+                        s.gesture(e.bounds.centerX(), e.bounds.centerY(), e.bounds.centerX(), e.bounds.centerY(), 50)
+                        Thread.sleep(120)
+                    }
                 }
                 val text = args.optString("text")
                 val node = s.focusedEditable()
