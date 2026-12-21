@@ -66,7 +66,7 @@ object ToolEngine {
     private fun acted(args: JSONObject, action: () -> String): ToolOutcome {
         val note = action()
         if (!args.optBoolean("observe", true)) return ToolOutcome(note)
-        Thread.sleep(args.optInt("settle_ms", 250).coerceIn(0, 3000).toLong())
+        Thread.sleep(args.optInt("settle_ms", 120).coerceIn(0, 3000).toLong())
         val after = observe(args.optBoolean("screenshot", false))
         return ToolOutcome(note + "\n\n" + after.text, after.imageBase64)
     }
@@ -100,8 +100,8 @@ object ToolEngine {
                     }
                     else -> throw IllegalArgumentException("Give element or coordinate")
                 }
-                val dur = if (args.optBoolean("long")) 600L else 60L
-                repeat(args.optInt("count", 1).coerceIn(1, 2)) { s.gesture(x, y, x, y, dur); Thread.sleep(80) }
+                val dur = if (args.optBoolean("long")) 600L else 40L
+                val n = args.optInt("count", 1).coerceIn(1, 2); repeat(n) { i -> s.gesture(x, y, x, y, dur); if (i < n - 1) Thread.sleep(50) }
                 "Tapped ($x,$y)"
             }
         },
@@ -140,10 +140,10 @@ object ToolEngine {
                 val amt = args.optInt("scroll_amount", 5).coerceIn(1, 10)
                 val distY = dh * amt / 14; val distX = dw * amt / 14
                 when (args.optString("scroll_direction")) {
-                    "down" -> s.gesture(cx, cy + distY / 2, cx, cy - distY / 2, 350)
-                    "up" -> s.gesture(cx, cy - distY / 2, cx, cy + distY / 2, 350)
-                    "right" -> s.gesture(cx + distX / 2, cy, cx - distX / 2, cy, 350)
-                    "left" -> s.gesture(cx - distX / 2, cy, cx + distX / 2, cy, 350)
+                    "down" -> s.gesture(cx, cy + distY / 2, cx, cy - distY / 2, 220)
+                    "up" -> s.gesture(cx, cy - distY / 2, cx, cy + distY / 2, 220)
+                    "right" -> s.gesture(cx + distX / 2, cy, cx - distX / 2, cy, 220)
+                    "left" -> s.gesture(cx - distX / 2, cy, cx + distX / 2, cy, 220)
                     else -> throw IllegalArgumentException("scroll_direction must be up/down/left/right")
                 }
                 "Scrolled ${args.optString("scroll_direction")}"
@@ -162,8 +162,8 @@ object ToolEngine {
                 if (args.has("element")) {
                     val e = s.elements.getOrNull(args.optInt("element"))
                         ?: throw IllegalArgumentException("No such element")
-                    s.gesture(e.bounds.centerX(), e.bounds.centerY(), e.bounds.centerX(), e.bounds.centerY(), 90)
-                    Thread.sleep(250)
+                    s.gesture(e.bounds.centerX(), e.bounds.centerY(), e.bounds.centerX(), e.bounds.centerY(), 50)
+                    Thread.sleep(120)
                 }
                 val text = args.optString("text")
                 val node = s.focusedEditable()
@@ -182,7 +182,7 @@ object ToolEngine {
                     node?.performAction(AccessibilityNodeInfo.ACTION_PASTE)
                 }
                 if (args.optBoolean("submit")) {
-                    Thread.sleep(120)
+                    Thread.sleep(60)
                     if (Build.VERSION.SDK_INT >= 30) node?.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
                 }
                 "Typed"
@@ -197,7 +197,7 @@ object ToolEngine {
             acted(args) {
                 val s = svc()
                 val name = args.optString("text").lowercase().trim()
-                repeat(args.optInt("repeat", 1).coerceIn(1, 20)) {
+                val reps = args.optInt("repeat", 1).coerceIn(1, 20); repeat(reps) { i ->
                     when (name) {
                         "back" -> s.global(AccessibilityService.GLOBAL_ACTION_BACK)
                         "home" -> s.global(AccessibilityService.GLOBAL_ACTION_HOME)
@@ -210,7 +210,7 @@ object ToolEngine {
                         "volume_down" -> volume(ctx, false)
                         else -> throw IllegalArgumentException("Unknown key: $name")
                     }
-                    Thread.sleep(80)
+                    if (i < reps - 1) Thread.sleep(50)
                 }
                 "Key $name"
             }
@@ -220,7 +220,8 @@ object ToolEngine {
             JSONObject().put("ms", prop("integer", "Milliseconds, max 30000"))
                 .put("screenshot", prop("boolean", "Return picture after"))) { args ->
             Thread.sleep(args.optInt("ms", 1000).coerceIn(0, 30000).toLong())
-            observe(args.optBoolean("screenshot", false))
+            if (!args.optBoolean("observe", true)) ToolOutcome("Waited")
+            else observe(args.optBoolean("screenshot", false))
         },
 
         ToolSpec("open_app", "Open an app by name or package.",
@@ -277,7 +278,7 @@ object ToolEngine {
             }
             if (!args.optBoolean("observe", true)) ToolOutcome(notes.joinToString("\n"))
             else {
-                Thread.sleep(250)
+                Thread.sleep(120)
                 val after = observe(args.optBoolean("screenshot", false))
                 ToolOutcome(notes.joinToString("\n") + "\n\n" + after.text, after.imageBase64)
             }

@@ -38,6 +38,7 @@ class ControlService : AccessibilityService() {
 
     companion object {
         @Volatile var instance: ControlService? = null
+        val shotExecutor: java.util.concurrent.Executor = Executors.newSingleThreadExecutor()
         fun isEnabled(ctx: android.content.Context): Boolean {
             val flat = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
             return flat.split(':').any { it.startsWith(ctx.packageName + "/") }
@@ -250,7 +251,7 @@ class ControlService : AccessibilityService() {
         if (Build.VERSION.SDK_INT < 30) return null
         val latch = CountDownLatch(1)
         var bytes: ByteArray? = null
-        takeScreenshot(android.view.Display.DEFAULT_DISPLAY, Executors.newSingleThreadExecutor(),
+        takeScreenshot(android.view.Display.DEFAULT_DISPLAY, shotExecutor,
             object : TakeScreenshotCallback {
                 override fun onSuccess(result: ScreenshotResult) {
                     try {
@@ -263,7 +264,7 @@ class ControlService : AccessibilityService() {
                                 Bitmap.createScaledBitmap(soft, 480, (soft.height * scale).toInt(), true) else soft
                             shotWidth = scaled.width; shotHeight = scaled.height
                             val baos = ByteArrayOutputStream()
-                            scaled.compress(Bitmap.CompressFormat.JPEG, 60, baos)
+                            scaled.compress(Bitmap.CompressFormat.JPEG, 50, baos)
                             bytes = baos.toByteArray()
                         }
                         buffer.close()

@@ -10,7 +10,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 300 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "2.9.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        versionName = "2.10.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
         buildConfigField("String", "RELAY_BASE", "\"https://familiar-relay-indol.vercel.app\"")
     }
     val keystore = System.getenv("FAMILIAR_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }

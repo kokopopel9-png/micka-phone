@@ -37,10 +37,10 @@ class RelayService : Service() {
     }
 
     private fun loop() {
+        val client = RelayClient(Prefs.RELAY_BASE, Prefs.key(applicationContext))
         val engine = McpEngine(BuildConfig.VERSION_NAME, ToolEngine.tools(applicationContext))
         while (running) {
             try {
-                val client = RelayClient(Prefs.RELAY_BASE, Prefs.key(applicationContext))
                 val (req, idleMs) = client.poll(25)
                 Prefs.online = true
                 Prefs.lastError = ""
@@ -53,7 +53,7 @@ class RelayService : Service() {
             } catch (e: Exception) {
                 Prefs.online = false
                 Prefs.lastError = e.message ?: e.javaClass.simpleName
-                Thread.sleep(2000)
+                Thread.sleep(500)
             }
         }
     }
